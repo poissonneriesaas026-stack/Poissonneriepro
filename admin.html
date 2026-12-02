@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Poissonnerie Pro - Gestion des abonnements</title>
+<style>
+  :root { --bg:#f1f5f9; --card:#fff; --tx:#0f172a; --mu:#64748b; --bd:#e2e8f0; --pri:#0f766e; --ok:#16a34a; --warn:#d97706; --ko:#dc2626; --tr:#2563eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b1416; --card:#13211f; --tx:#e6f1ef; --mu:#8fa8a3; --bd:#233836; --pri:#2dd4bf; --ok:#4ade80; --warn:#fbbf24; --ko:#f87171; --tr:#60a5fa; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--tx); padding:12px; max-width:900px; margin:0 auto; }
+  h1 { font-size:20px; margin:8px 0 14px; }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:14px; margin-bottom:12px; }
+  label { display:block; font-size:12px; color:var(--mu); margin:8px 0 4px; }
+  input, select { width:100%; padding:11px; border:1px solid var(--bd); border-radius:8px; background:var(--bg); color:var(--tx); font-size:15px; }
+  button { padding:10px 12px; border:0; border-radius:8px; background:var(--pri); color:#fff; font-weight:700; font-size:14px; cursor:pointer; }
+  @media (prefers-color-scheme: dark) { button { color:#06201c; } }
+  button.sec { background:transparent; color:var(--tx); border:1px solid var(--bd); }
+  button.ko { background:var(--ko); color:#fff; }
+  button:disabled { opacity:.5; }
+  .hidden { display:none !important; }
+  .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
+  @media (min-width:600px) { .stats { grid-template-columns:repeat(5,1fr); } }
+  .stat { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:12px; }
+  .stat b { display:block; font-size:26px; }
+  .stat span { font-size:12px; color:var(--mu); }
+  .bar { display:flex; gap:8px; margin-bottom:10px; }
+  .bar input { flex:1; }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px; }
+  .chip { flex:none; background:var(--card); color:var(--tx); border:1px solid var(--bd); border-radius:999px; padding:7px 12px; font-size:13px; font-weight:600; }
+  .chip.on { background:var(--pri); color:#fff; border-color:var(--pri); }
+  @media (prefers-color-scheme: dark) { .chip.on { color:#06201c; } }
+  .shop h3 { margin:0; font-size:16px; word-break:break-all; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .badge { font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px; color:#fff; }
+  .b-active, .b-permanent { background:var(--ok); } .b-trial { background:var(--tr); } .b-soon { background:var(--warn); } .b-expired { background:var(--ko); }
+  .meta { font-size:12px; color:var(--mu); margin:6px 0 10px; line-height:1.6; }
+  .actions { display:flex; flex-wrap:wrap; gap:6px; }
+  .actions button { font-size:13px; padding:8px 10px; }
+  #msg { position:fixed; left:12px; right:12px; bottom:12px; background:var(--tx); color:var(--bg); padding:12px; border-radius:10px; font-weight:600; text-align:center; max-width:876px; margin:0 auto; }
+  .err { color:var(--ko); font-size:13px; min-height:18px; margin-top:8px; }
+</style>
+</head>
+<body>
+<h1>🐟 Gestion des abonnements</h1>
+
+<!-- Connexion -->
+<div id="loginBox" class="card">
+  <div id="cfgBox">
+    <label>URL du projet Supabase</label><input id="url" type="url" placeholder="https://xxxx.supabase.co">
+    <label>Clé publique (anon key)</label><input id="key" type="text">
+  </div>
+  <label>Code maître concepteur</label><input id="master" type="password" autocomplete="off">
+  <div id="loginErr" class="err"></div>
+  <button id="btnLogin" style="width:100%; margin-top:6px;">Ouvrir le tableau de bord</button>
+</div>
+
+<!-- Tableau de bord -->
+<div id="dash" class="hidden">
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>Boutiques</span></div>
+    <div class="stat"><b id="sActive" style="color:var(--ok)">0</b><span>Abonnés actifs</span></div>
+    <div class="stat"><b id="sTrial" style="color:var(--tr)">0</b><span>En essai</span></div>
+    <div class="stat"><b id="sExpired" style="color:var(--ko)">0</b><span>Expirés</span></div>
+    <div class="stat"><b id="sSoon" style="color:var(--warn)">0</b><span>Expirent sous 7 j</span></div>
+  </div>
+  <div class="bar">
+    <input id="search" type="search" placeholder="Rechercher une boutique…">
+    <button id="btnRefresh" class="sec" title="Actualiser">⟳</button>
+    <button id="btnCsv" class="sec" title="Exporter en CSV">CSV</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <p id="empty" class="meta hidden">Aucune boutique à afficher.</p>
+  <button id="btnLogout" class="sec" style="width:100%; margin-top:8px;">Se déconnecter</button>
+</div>
+<div id="msg" class="hidden"></div>
+
+<script>
+(function() {
+  // Renseignez ici l'URL et la clé publique de votre projet pour ne plus les saisir :
+  var SAAS = { url: "https://xhlqydxobwyiyigsanjc.supabase.co", key: "sb_publishable_X8zhclvDp3z6op6sLLFfmw_LPzx-mO3" };
+
+  var $ = function(id) { return document.getElementById(id); };
+  var master = "", shops = [], nowMs = Date.now(), filter = "all", timer = null;
+  var DAY = 86400000;
+
+  function msg(t) { var m = $("msg"); m.textContent = t; m.classList.remove("hidden"); clearTimeout(timer); timer = setTimeout(function() { m.classList.add("hidden"); }, 3500); }
+  function cfg() { return { url: (SAAS.url || $("url").value.trim()).replace(/\/+$/, ""), key: SAAS.key || $("key").value.trim() }; }
+  function rpc(fn, args) {
+    var c = cfg();
+    return fetch(c.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: (function() { var h = { apikey: c.key, "Content-Type": "application/json" }; if (c.key.split(".").length === 3) h.Authorization = "Bearer " + c.key; return h; })(), body: JSON.stringify(args) })
+      .then(function(r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); });
+  }
+  function fmt(ms) { return ms ? new Date(ms).toLocaleDateString("fr-FR") : "-"; }
+  function ago(ms) { var d = Math.floor((nowMs - ms) / DAY); return d <= 0 ? "aujourd'hui" : d === 1 ? "hier" : "il y a " + d + " j"; }
+
+  function info(s) {
+    var l = s.license, left = l.until ? Math.ceil((l.until - nowMs) / DAY) : null, st = l.status, label, cls = "b-" + st;
+    if (st === "permanent") label = "Illimitée";
+    else if (st === "active") { label = "Actif"; if (left <= 7) { cls = "b-soon"; label = "Expire bientôt"; } }
+    else if (st === "trial") label = "Essai";
+    else label = "Expiré";
+    var line = st === "permanent" ? "Licence illimitée" : st === "expired" ? "Expiré le " + fmt(l.until) : (st === "trial" ? "Essai jusqu'au " : "Licence jusqu'au ") + fmt(l.until) + " (" + left + " j)";
+    return { label: label, cls: cls, line: line, soon: st === "active" && left <= 7, st: st };
+  }
+
+  function matches(s) {
+    var i = info(s);
+    if (filter === "active" && !(i.st === "active" || i.st === "permanent")) return false;
+    if (filter === "trial" && i.st !== "trial") return false;
+    if (filter === "expired" && i.st !== "expired") return false;
+    if (filter === "soon" && !i.soon) return false;
+    var q = $("search").value.trim().toLowerCase();
+    return !q || s.code.toLowerCase().indexOf(q) !== -1;
+  }
+
+  function render() {
+    var c = { total: shops.length, active: 0, trial: 0, expired: 0, soon: 0 };
+    shops.forEach(function(s) { var i = info(s); if (i.st === "active" || i.st === "permanent") c.active++; else if (i.st === "trial") c.trial++; else c.expired++; if (i.soon) c.soon++; });
+    $("sTotal").textContent = c.total; $("sActive").textContent = c.active; $("sTrial").textContent = c.trial; $("sExpired").textContent = c.expired; $("sSoon").textContent = c.soon;
+
+    var defs = [["all", "Toutes"], ["active", "Actives"], ["trial", "Essai"], ["soon", "Expirent bientôt"], ["expired", "Expirées"]];
+    $("chips").innerHTML = "";
+    defs.forEach(function(d) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (filter === d[0] ? " on" : ""); b.textContent = d[1];
+      b.onclick = function() { filter = d[0]; render(); }; $("chips").appendChild(b);
+    });
+
+    var list = $("list"); list.innerHTML = "";
+    var shown = shops.filter(matches);
+    $("empty").classList.toggle("hidden", shown.length > 0);
+    shown.forEach(function(s) {
+      var i = info(s), card = document.createElement("div"); card.className = "card shop";
+      var top = document.createElement("div"); top.className = "row";
+      var h = document.createElement("h3"); h.textContent = s.code;
+      var bd = document.createElement("span"); bd.className = "badge " + i.cls; bd.textContent = i.label;
+      top.appendChild(h); top.appendChild(bd);
+      var meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = i.line + " · Inscrite le " + fmt(s.created_at) + " · " + s.devices + " appareil(s) · Dernière synchro : " + ago(s.last_sync);
+      var act = document.createElement("div"); act.className = "actions";
+      [["+30 j", 30], ["+90 j", 90], ["+1 an", 365], ["Illimitée", 0]].forEach(function(a) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = a[0]; b.onclick = function() { setLicense(s.code, a[1]); }; act.appendChild(b);
+      });
+      var cu = document.createElement("button"); cu.type = "button"; cu.className = "sec"; cu.textContent = "Autre durée…";
+      cu.onclick = function() { var v = prompt("Nombre de jours à ajouter pour " + s.code + " (1 à 46000) :", "45"); if (v === null) return; var n = parseInt(v, 10); if (isNaN(n) || n < 1 || n > 46000) { msg("Durée invalide."); return; } setLicense(s.code, n); };
+      var su = document.createElement("button"); su.type = "button"; su.className = "sec"; su.textContent = "Suspendre";
+      su.onclick = function() { if (confirm("Suspendre " + s.code + " immédiatement ? La boutique sera bloquée à sa prochaine connexion.")) call("admin_revoke", { p_master: master, p_shop: s.code }, "Boutique suspendue."); };
+      var de = document.createElement("button"); de.type = "button"; de.className = "ko"; de.textContent = "Supprimer";
+      de.onclick = function() { if (prompt("Suppression DÉFINITIVE de " + s.code + " et de toutes ses données.\nTapez le code de la boutique pour confirmer :") === s.code) call("admin_delete_shop", { p_master: master, p_shop: s.code }, "Boutique supprimée."); };
+      act.appendChild(cu); act.appendChild(su); act.appendChild(de);
+      card.appendChild(top); card.appendChild(meta); card.appendChild(act); list.appendChild(card);
+    });
+  }
+
+  function handle(r, okText) {
+    if (r.status === "ok") { if (okText) msg(okText); return true; }
+    if (r.status === "locked") msg("Trop d'essais. Réessayez dans 15 minutes.");
+    else if (r.status === "denied") { msg("Code maître incorrect."); }
+    else if (r.status === "no_shop") msg("Boutique introuvable.");
+    else msg("Erreur : " + r.status);
+    return false;
+  }
+  function call(fn, args, okText) { return rpc(fn, args).then(function(r) { if (handle(r, okText)) return load(); }).catch(function() { msg("Erreur réseau ou serveur."); }); }
+  function setLicense(code, days) {
+    rpc("admin_set_license", { p_master: master, p_shop: code, p_days: days }).then(function(r) {
+      if (handle(r, r.permanent ? code + " : licence illimitée ✅" : code + " : valide jusqu'au " + fmt(r.until))) return load();
+    }).catch(function() { msg("Erreur réseau ou serveur."); });
+  }
+
+  function load() {
+    return rpc("admin_list_shops", { p_master: master }).then(function(r) {
+      if (r.status !== "ok") { handle(r); if (r.status !== "ok") { showLogin(r.status === "locked" ? "Trop d'essais. Réessayez dans 15 minutes." : "Code maître incorrect."); } return; }
+      shops = r.shops || []; nowMs = r.now || Date.now();
+      $("loginBox").classList.add("hidden"); $("dash").classList.remove("hidden"); render();
+    });
+  }
+  function showLogin(err) { master = ""; $("master").value = ""; $("dash").classList.add("hidden"); $("loginBox").classList.remove("hidden"); $("loginErr").textContent = err || ""; }
+
+  $("btnLogin").onclick = function() {
+    var c = cfg(); master = $("master").value;
+    if (!c.url || !c.key || !master) { $("loginErr").textContent = "Renseignez l'URL, la clé publique et le code maître."; return; }
+    $("loginErr").textContent = "Connexion…";
+    load().catch(function() { $("loginErr").textContent = "Erreur réseau ou serveur (vérifiez l'URL et la clé)."; });
+  };
+  $("master").addEventListener("keydown", function(e) { if (e.key === "Enter") $("btnLogin").click(); });
+  $("btnRefresh").onclick = function() { load().then(function() { msg("Actualisé."); }).catch(function() { msg("Erreur réseau ou serveur."); }); };
+  $("btnLogout").onclick = function() { showLogin(""); };
+  $("search").addEventListener("input", render);
+  $("btnCsv").onclick = function() {
+    var rows = [["code", "statut", "fin_licence", "inscrite_le", "appareils", "derniere_synchro"]];
+    shops.forEach(function(s) { var i = info(s); rows.push([s.code, i.label, s.license.permanent ? "illimitée" : fmt(s.license.until), fmt(s.created_at), s.devices, fmt(s.last_sync)]); });
+    var csv = rows.map(function(r) { return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "abonnes.csv"; a.click();
+  };
+
+  if (SAAS.url && SAAS.key) $("cfgBox").classList.add("hidden");
+  else { try { var c = JSON.parse(localStorage.getItem("pp_admin_cfg") || "null"); if (c) { $("url").value = c.url; $("key").value = c.key; } } catch (e) {}
+    $("btnLogin").addEventListener("click", function() { try { localStorage.setItem("pp_admin_cfg", JSON.stringify({ url: $("url").value.trim(), key: $("key").value.trim() })); } catch (e) {} }); }
+})();
+</script>
+</body>
+</html>
