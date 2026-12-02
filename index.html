@@ -331,34 +331,6 @@
   .tile.c-autre { background-color: #5a5f9e; }
 
   .valb, .sc small b { font-weight: 800; color: var(--ink); } .sc small b { font-size: 15px; }
-
-  /* ===== Facture client : présentation claire inspirée du modèle ===== */
-  .receipt-paper { background:#fff; border:1px dashed #82918e; padding:14px 12px; color:#000; }
-  .receipt-paper .rc { width:100%; color:#000; font-family:Arial,Helvetica,sans-serif; line-height:1.22; }
-  .receipt-paper .rc-h { text-align:center; font-size:20px; line-height:1.15; font-weight:800; margin:2px 0 3px; }
-  .receipt-paper .rc-s { text-align:center; font-size:14px; margin:0 0 9px; }
-  .receipt-paper .rc-meta { font-size:14px; line-height:1.35; border-top:4px solid #000; border-bottom:4px solid #000; padding:6px 0; margin:0 0 7px; }
-  .receipt-paper .rc-item { display:flex; align-items:baseline; justify-content:space-between; gap:6px; padding:9px 0; border-bottom:2px dashed #000; font-weight:800; }
-  .receipt-paper .rc-qn { flex:1; min-width:0; font-size:20px; overflow-wrap:anywhere; }
-  .receipt-paper .rc-p { flex:none; white-space:nowrap; font-size:20px; }
-  .receipt-paper .rc-sub { flex-basis:100%; font-size:13px; font-weight:700; }
-  .receipt-paper .rc-tot { display:flex; justify-content:space-between; align-items:baseline; border-top:6px solid #000; margin-top:7px; padding-top:8px; font-weight:900; }
-  .receipt-paper .rc-tot span { font-size:23px; }
-  .receipt-paper .rc-tot b { font-size:29px; white-space:nowrap; }
-  .receipt-paper .rc-pay { display:flex; justify-content:space-between; align-items:baseline; font-size:18px; margin-top:7px; }
-  .receipt-paper .rc-pay b { font-size:20px; white-space:nowrap; }
-  .receipt-paper .rc-rest { font-weight:900; }
-  .receipt-paper .rc-f { text-align:center; font-size:16px; margin-top:13px; }
-  .receipt-paper .rc58 .rc-h { font-size:20px; }
-  .receipt-paper .rc58 .rc-s { font-size:14px; }
-  .receipt-paper .rc58 .rc-meta { font-size:14px; }
-  .receipt-paper .rc58 .rc-qn, .receipt-paper .rc58 .rc-p { font-size:19px; }
-  .receipt-paper .rc58 .rc-tot span { font-size:22px; }
-  .receipt-paper .rc58 .rc-tot b { font-size:27px; }
-  .receipt-paper .rc58 .rc-pay { font-size:17px; }
-  .receipt-paper .rc58 .rc-pay b { font-size:19px; }
-  .receipt-paper .rc58 .rc-f { font-size:15px; }
-
 </style>
 <meta name="theme-color" content="#1b2b2e">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissonnerie Pro">
@@ -675,7 +647,7 @@
 <div id="docModal" class="modal-bg hidden">
   <div class="modal-box">
     <div id="printArea" class="receipt-paper"></div>
-    <div id="ticketWidthBox" class="hidden"><label class="muted">Largeur du papier thermique</label><select id="ticketMm" class="fld"><option value="80">80 mm (standard)</option><option value="58">58 mm (petit)</option></select><p class="muted" style="margin:0 0 8px;">🖨️ Un seul ticket client sera imprimé.</p></div>
+    <div id="ticketWidthBox" class="hidden"><label class="muted">Largeur du papier thermique</label><select id="ticketMm" class="fld"><option value="80">80 mm (standard)</option><option value="58">58 mm (petit)</option></select><p class="muted" style="margin:0 0 8px;">🖨️ 2 exemplaires seront imprimés : client + boutique.</p></div>
     <button type="button" id="btnPrintDoc" class="btn btn-primary" style="margin-bottom:8px;">Imprimer</button>
     <button type="button" id="btnWhatsappDoc" class="btn btn-success" style="margin-bottom:8px;">Envoyer sur WhatsApp</button>
     <button type="button" id="btnCloseDoc" class="btn btn-dark">Fermer</button>
@@ -1178,24 +1150,19 @@
     el("docModal").classList.remove("hidden");
   }
   function receiptText(sale) {
+    var n = appData.ticketMm === 58 ? 28 : 38, eq = new Array(n + 1).join("="), mi = new Array(n + 1).join("-");
     var reste = sale.total - sale.paid;
-    var L = appData.shopName + "\n" + (appData.shopInfo || "") + "\n";
-    L += "--------------------------------\n";
-    L += "Facture : " + sale.id + "\n";
-    L += sale.dateFull + "\n";
-    L += "Client : " + sale.client + (sale.phone ? " (" + sale.phone + ")" : "") + "\n";
-    L += "--------------------------------\n";
+    var L = eq + "\n" + appData.shopName.toUpperCase() + "\n" + appData.shopInfo + "\n" + eq + "\n";
+    L += "Facture : " + sale.id + "\nDate    : " + sale.dateFull + "\nClient  : " + sale.client + (sale.phone ? " (" + sale.phone + ")" : "") + "\n" + mi + "\n";
     sale.items.forEach(function(it) {
-      var q = it.mode ? fmtQ(it.qty) + (it.mode === "carton" ? " cartons" : " kg") : it.qty + " x";
-      L += q + " " + String(it.name).toUpperCase() + " : " + formatMoney(lineTotal(it)) + "\n";
-      if (it.mode === "carton" && it.kg) L += "   soit " + fmtQ(it.kg) + " kg\n";
-      if (it.disc) L += "   remise -" + formatMoney(it.disc) + "\n";
+      L += (it.mode ? itemLabel(it) : it.qty + " x " + it.name) + "\n   " + formatMoney(lineTotal(it)) + "\n";
+      if (it.disc) L += "   (remise -" + formatMoney(it.disc) + ")\n";
     });
-    L += "--------------------------------\n";
-    L += "TOTAL : " + formatMoney(sale.total) + "\n";
-    L += "Payé : " + formatMoney(sale.paid) + "\n";
-    if (reste > 0) L += "Reste à payer : " + formatMoney(reste) + "\n";
-    return L + "\nMerci pour votre confiance !";
+    L += mi + "\nTOTAL   : " + formatMoney(sale.total) + "\n";
+    if (sale.discount) L += "Remises : " + formatMoney(sale.discount) + "\n";
+    L += "PAYÉ    : " + formatMoney(sale.paid) + "\n";
+    if (reste > 0) L += "RESTE À PAYER : " + formatMoney(reste) + "\n";
+    return L + eq + "\nMerci pour votre confiance !";
   }
   function receiptHtml(sale) {
     var reste = sale.total - sale.paid, h = '<div class="rc' + (appData.ticketMm === 58 ? ' rc58' : '') + '">';
@@ -1203,7 +1170,7 @@
     h += '<div class="rc-meta">Facture : <b>' + esc(sale.id) + '</b><br>' + esc(sale.dateFull) + '<br>Client : <b>' + esc(sale.client) + '</b>' + (sale.phone ? ' (' + esc(sale.phone) + ')' : '') + '</div>';
     sale.items.forEach(function(it) {
       var q = it.mode ? fmtQ(it.qty) + (it.mode === "carton" ? (it.qty > 1 ? " cartons" : " carton") : " kg") : it.qty + " x";
-      h += '<div class="rc-item"><span class="rc-qn">' + esc(q + ' ' + String(it.name).toUpperCase()) + '</span><span class="rc-p">' + formatMoney(lineTotal(it)) + '</span>';
+      h += '<div class="rc-item"><span class="rc-qn">' + esc(q) + ' ' + esc(String(it.name).toUpperCase()) + '</span><span class="rc-p">' + formatMoney(lineTotal(it)) + '</span>';
       if (it.mode === "carton" && it.kg) h += '<span class="rc-sub">soit ' + fmtQ(it.kg) + ' kg</span>';
       if (it.disc) h += '<span class="rc-sub">remise -' + formatMoney(it.disc) + '</span>';
       h += '</div>';
@@ -1675,18 +1642,44 @@
 
   function btMakeReceiptLines(sale) {
     var width = 32, lines = [];
-    function clean(value) { return btCleanText(value).replace(/[\r\n]+/g, " ").trim(); }
     function add(value) {
       btWrap(value, width).forEach(function(line) { lines.push(line.slice(0, width)); });
     }
-    function row(left, right) {
-      left = clean(left); right = clean(right);
-      var maxLeft = Math.max(0, width - right.length - 1);
-      if (left.length > maxLeft) left = left.slice(0, maxLeft);
-      lines.push(left + new Array(Math.max(1, width - left.length - right.length) + 1).join(" ") + right);
+    function amount(label, value) {
+      var right = btCleanText(formatMoney(value));
+      var left = btCleanText(label);
+      if (left.length + right.length + 1 <= width) {
+        lines.push(((left ? left + " " : "") + right).slice(0, width));
+      } else {
+        add(left);
+        add(right);
+      }
     }
-    add(sale.id);
-    return lines;
+    add(appData.shopName.toUpperCase());
+    if (appData.shopInfo) add(appData.shopInfo);
+    add("--------------------------------");
+    add("Facture: " + sale.id);
+    add("Date: " + sale.dateFull);
+    add("Client: " + sale.client);
+    if (sale.phone) add("Tel: " + sale.phone);
+    add("--------------------------------");
+    (sale.items || []).forEach(function(item) {
+      var quantity = item.mode
+        ? fmtQ(item.qty) + (item.mode === "carton" ? " carton(s)" : " kg")
+        : item.qty + " x";
+      add(quantity + " " + item.name);
+      amount("", lineTotal(item));
+      if (item.mode === "carton" && item.kg) add("Soit " + fmtQ(item.kg) + " kg");
+      if (item.disc) add("Remise -" + formatMoney(item.disc));
+    });
+    add("--------------------------------");
+    amount("TOTAL", sale.total);
+    if (sale.discount) amount("Remises", sale.discount);
+    amount("PAYE", sale.paid);
+    if (sale.total > sale.paid) amount("RESTE", sale.total - sale.paid);
+    add("--------------------------------");
+    add("Merci pour votre confiance !");
+    return lines.map(function(line) { return btCleanText(line).slice(0, width); });
   }
 
   function btHtmlToLines(element) {
@@ -1785,72 +1778,64 @@
 
   function btPrintTicket(sale) {
     var encoder = new TextEncoder();
-    var bytes = [];
-    function cmd(values) { bytes = bytes.concat(values); }
-    function textLine(value) {
-      bytes = bytes.concat(Array.from(encoder.encode(btCleanText(value))));
-      cmd([0x0A]);
+    var bytes = [0x1B, 0x40, 0x1B, 0x61, 0x00]; // Initialisation ESC/POS, alignement à gauche
+    var width = 32;
+
+    function appendLine(value) {
+      var wrapped = btWrap(value, width);
+      wrapped.forEach(function(line) {
+        bytes = bytes.concat(Array.from(encoder.encode(btCleanText(line))), [0x0A]);
+      });
     }
-    function center() { cmd([0x1B, 0x61, 0x01]); }
-    function left() { cmd([0x1B, 0x61, 0x00]); }
-    function bold(on) { cmd([0x1B, 0x45, on ? 1 : 0]); }
-    function size(doubleSize) { cmd([0x1D, 0x21, doubleSize ? 0x11 : 0x00]); }
-    function separator() { textLine("--------------------------------"); }
-    function rightRow(label, value, width) {
-      width = width || 32;
-      label = btCleanText(label);
-      value = btCleanText(value);
-      var available = Math.max(0, width - value.length - 1);
-      if (label.length > available) label = label.slice(0, available);
-      textLine(label + new Array(Math.max(1, width - label.length - value.length) + 1).join(" ") + value);
+    function appendAmount(label, value) {
+      var right = btCleanText(formatMoney(value));
+      var left = btCleanText(label);
+      if (left.length + right.length + 1 <= width) {
+        appendLine((left ? left + " " : "") + right);
+      } else {
+        appendLine(left);
+        appendLine(right);
+      }
+    }
+    function appendProduct(value) {
+      // Détails produit : caractères légèrement plus hauts et en gras.
+      // ESC E 1 active le gras ; ESC ! 0x10 double la hauteur sans élargir le texte.
+      var wrapped = btWrap(value, width);
+      bytes = bytes.concat([0x1B, 0x45, 0x01, 0x1B, 0x21, 0x10]);
+      wrapped.forEach(function(line) {
+        bytes = bytes.concat(Array.from(encoder.encode(btCleanText(line))), [0x0A]);
+      });
+      // Retour au format normal pour les prix, totaux et autres informations.
+      bytes = bytes.concat([0x1B, 0x21, 0x00, 0x1B, 0x45, 0x00]);
     }
 
-    cmd([0x1B, 0x40]); // Initialisation ESC/POS
-    center();
-    bold(true);
-    size(false);
-    textLine(appData.shopName || "Ma Poissonnerie");
-    bold(false);
-    if (appData.shopInfo) textLine(appData.shopInfo);
-    left();
-    separator();
-
-    textLine("Facture : " + sale.id);
-    textLine(sale.dateFull);
-    textLine("Client : " + sale.client);
-    if (sale.phone) textLine("Tel : " + sale.phone);
-    separator();
-
+    appendLine(appData.shopName.toUpperCase());
+    if (appData.shopInfo) appendLine(appData.shopInfo);
+    appendLine("--------------------------------");
+    appendLine("Facture: " + sale.id);
+    appendLine("Date: " + sale.dateFull);
+    appendLine("Client: " + sale.client);
+    if (sale.phone) appendLine("Tel: " + sale.phone);
+    appendLine("--------------------------------");
     (sale.items || []).forEach(function(item) {
       var quantity = item.mode
-        ? fmtQ(item.qty) + (item.mode === "carton" ? (item.qty > 1 ? " cartons" : " carton") : " kg")
+        ? fmtQ(item.qty) + (item.mode === "carton" ? " carton(s)" : " kg")
         : item.qty + " x";
-      var name = btCleanText(String(item.name).toUpperCase());
-      var amount = btCleanText(formatMoney(lineTotal(item)));
-      var maxName = Math.max(4, 32 - amount.length - quantity.length - 2);
-      var label = quantity + " " + name;
-      if (label.length > maxName) label = label.slice(0, maxName);
-      bold(true);
-      rightRow(label, amount, 32);
-      bold(false);
-      if (item.mode === "carton" && item.kg) textLine("  soit " + fmtQ(item.kg) + " kg");
-      if (item.disc) textLine("  remise -" + formatMoney(item.disc));
-      separator();
+      appendProduct(quantity + " " + item.name);
+      appendAmount("", lineTotal(item));
+      if (item.mode === "carton" && item.kg) appendLine("Soit " + fmtQ(item.kg) + " kg");
+      if (item.disc) appendLine("Remise -" + formatMoney(item.disc));
     });
+    appendLine("--------------------------------");
+    appendAmount("TOTAL", sale.total);
+    if (sale.discount) appendAmount("Remises", sale.discount);
+    appendAmount("PAYE", sale.paid);
+    if (sale.total > sale.paid) appendAmount("RESTE", sale.total - sale.paid);
+    appendLine("--------------------------------");
+    appendLine("Merci pour votre confiance !");
 
-    // Total mis en évidence en caractères doubles, comme sur le modèle.
-    bold(true);
-    size(true);
-    rightRow("TOTAL", formatMoney(sale.total), 16);
-    size(false);
-    bold(false);
-    rightRow("Payé", formatMoney(sale.paid), 32);
-    if (sale.total > sale.paid) rightRow("Reste à payer", formatMoney(sale.total - sale.paid), 32);
-    center();
-    textLine("Merci pour votre confiance !");
-    left();
-    // Deux sauts de ligne finaux pour faire avancer le papier.
-    cmd([0x0A, 0x0A]);
+    // Exactement deux vrais retours à la ligne en fin de ticket.
+    bytes = bytes.concat([0x0A, 0x0A]);
     return btSendInChunks(new Uint8Array(bytes));
   }
 
