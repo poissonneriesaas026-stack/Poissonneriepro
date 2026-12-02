@@ -1144,7 +1144,7 @@
   function openDoc(type) {
     docType = type;
     el("ticketWidthBox").classList.toggle("hidden", type !== "ticket");
-    el("btnPrintDoc").textContent = type === "ticket" ? "Imprimer Bluetooth (2 exemplaires)" : "Imprimer Bluetooth";
+    el("btnPrintDoc").textContent = type === "ticket" ? "Imprimer Bluetooth" : "Imprimer Bluetooth";
     el("printArea").style.maxWidth = type === "ticket" ? (appData.ticketMm === 58 ? "230px" : "300px") : "";
     el("printArea").style.margin = type === "ticket" ? "0 auto 15px" : "";
     el("docModal").classList.remove("hidden");
@@ -1615,16 +1615,16 @@
   function btCleanText(value) {
     return String(value == null ? "" : value)
       .normalize("NFD")
-      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
       .replace(/[–—]/g, "-").replace(/…/g, "...")
-      .replace(/[^\\x20-\\x7E]/g, "");
+      .replace(/[^\x20-\x7E]/g, "");
   }
 
   function btWrap(value, width) {
-    var source = btCleanText(value).replace(/[\\r\\n]+/g, " ").trim();
+    var source = btCleanText(value).replace(/[\r\n]+/g, " ").trim();
     if (!source) return [""];
-    var words = source.split(/\\s+/), result = [], line = "";
+    var words = source.split(/\s+/), result = [], line = "";
     words.forEach(function(word) {
       while (word.length > width) {
         if (line) { result.push(line); line = ""; }
@@ -1649,7 +1649,7 @@
       var right = btCleanText(formatMoney(value));
       var left = btCleanText(label);
       if (left.length + right.length + 1 <= width) {
-        lines.push((left + " " + right).slice(0, width));
+        lines.push(((left ? left + " " : "") + right).slice(0, width));
       } else {
         add(left);
         add(right);
@@ -1685,7 +1685,7 @@
   function btHtmlToLines(element) {
     var textContent = element ? (element.innerText || element.textContent || "") : "";
     var result = [];
-    String(textContent).split(/\\r?\\n/).forEach(function(line) {
+    String(textContent).split(/\r?\n/).forEach(function(line) {
       var trimmed = line.replace(/\\s+/g, " ").trim();
       if (trimmed) btWrap(trimmed, 32).forEach(function(part) { result.push(part); });
     });
@@ -1778,18 +1778,12 @@
 
   function btPrintTicket(sale) {
     var encoder = new TextEncoder();
-    var bytes = [0x1B, 0x40]; // ESC @ : initialisation imprimante
     var lines = btMakeReceiptLines(sale);
-    for (var copy = 0; copy < 2; copy++) {
-      bytes.push(0x1B, 0x61, 0x01, 0x1B, 0x45, 0x01);
-      var heading = copy === 0 ? "EXEMPLAIRE CLIENT" : "EXEMPLAIRE SERVICE";
-      bytes = bytes.concat(Array.from(encoder.encode(heading + "\\n")));
-      bytes.push(0x1B, 0x45, 0x00, 0x1B, 0x61, 0x00);
-      bytes = bytes.concat(Array.from(encoder.encode(lines.join("\\n"))));
-      if (copy === 0) bytes.push(0x0A, 0x0A);
-    }
-    // Deux seuls sauts de ligne à la fin du dernier exemplaire.
-    bytes.push(0x0A, 0x0A);
+    // Un seul reçu : les séparateurs de lignes sont de vrais octets LF (0x0A).
+    var content = lines.join("\n") + "\n\n";
+    var bytes = [0x1B, 0x40, 0x1B, 0x61, 0x00]; // ESC @ puis alignement à gauche
+    bytes = bytes.concat(Array.from(encoder.encode(content)));
+    // Le contenu se termine par exactement deux octets LF pour l'avance papier.
     return btSendInChunks(new Uint8Array(bytes));
   }
 
@@ -1798,7 +1792,7 @@
     var lines = btHtmlToLines(el("printArea"));
     if (!lines.length) return Promise.reject(new Error("Aucun contenu à imprimer."));
     var encoder = new TextEncoder(), bytes = [0x1B, 0x40, 0x1B, 0x61, 0x00];
-    bytes = bytes.concat(Array.from(encoder.encode(lines.join("\\n") + "\\n\\n")));
+    bytes = bytes.concat(Array.from(encoder.encode(lines.join("\n") + "\n\n")));
     return btSendInChunks(new Uint8Array(bytes));
   }
 
@@ -1814,7 +1808,7 @@
       alert("Document envoyé à l'imprimante Bluetooth.");
     }).catch(function(error) {
       alert("Impression Bluetooth impossible : " + (error && error.message ? error.message : error));
-      button.textContent = docType === "ticket" ? "Imprimer Bluetooth (2 exemplaires)" : "Imprimer Bluetooth";
+      button.textContent = docType === "ticket" ? "Imprimer Bluetooth" : "Imprimer Bluetooth";
     }).finally(function() {
       button.disabled = false;
     });
