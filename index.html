@@ -78,21 +78,6 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   .receipt-paper { background: #fff; border: 1px dashed #7d918d; padding: 15px; font-family: monospace; font-size: 13px; color: #000; margin-bottom: 15px; }
 
-  @media print {
-    body * { visibility: hidden; }
-    #printArea, #printArea * { visibility: visible; }
-    #printArea { position: absolute; left: 0; top: 0; width: 100%; border: none; background: white; }
-    .modal-bg, .modal-box { position: static !important; overflow: visible !important; max-height: none !important; }
-  }
-  #printTicket { display: none; }
-  @media print {
-    body.pt > *:not(#printTicket) { display: none !important; }
-    body.pt #printTicket, body.pt #printTicket * { visibility: visible !important; }
-    body.pt #printTicket { display: block; color: #000; font-family: monospace; padding: 0 3mm; }
-    body.pt #printTicket .tk { page-break-after: always; break-after: page; padding-top: 2mm; }
-    body.pt #printTicket .tk:last-child { page-break-after: auto; break-after: auto; }
-  }
-
   /* icônes */
   .nav-tab { display: flex; align-items: center; gap: 9px; }
   .nav-tab::before { content: ""; width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
@@ -1159,7 +1144,7 @@
   function openDoc(type) {
     docType = type;
     el("ticketWidthBox").classList.toggle("hidden", type !== "ticket");
-    el("btnPrintDoc").textContent = type === "ticket" ? "Imprimer le ticket (2 exemplaires)" : "Imprimer / enregistrer en PDF (A4)";
+    el("btnPrintDoc").textContent = type === "ticket" ? "Imprimer Bluetooth (2 exemplaires)" : "Imprimer Bluetooth";
     el("printArea").style.maxWidth = type === "ticket" ? (appData.ticketMm === 58 ? "230px" : "300px") : "";
     el("printArea").style.margin = type === "ticket" ? "0 auto 15px" : "";
     el("docModal").classList.remove("hidden");
@@ -1202,9 +1187,6 @@
     openDoc("ticket");
   }
   el("ticketMm").addEventListener("change", function() { appData.ticketMm = parseInt(this.value, 10); saveAppData(); if (lastSale) showReceipt(lastSale); });
-  var pageStyle = document.createElement("style"); document.head.appendChild(pageStyle);
-  var printTicket = document.createElement("div"); printTicket.id = "printTicket"; document.body.appendChild(printTicket);
-  window.addEventListener("afterprint", function() { document.body.classList.remove("pt"); });
 
   // HISTORIQUE VENTES & CREDITS
   ["filterCreditsOnly", "searchSales", "salesFrom", "salesTo"].forEach(function(id) { el(id).addEventListener("input", renderSalesHistory); el(id).addEventListener("change", renderSalesHistory); });
@@ -1618,20 +1600,224 @@
     openDoc("a4");
   });
 
-  // ACTIONS MODAL DOCUMENT
-  el("btnPrintDoc").addEventListener("click", function() {
-    if (docType === "ticket" && lastSale) {
-      var mm = appData.ticketMm === 58 ? 58 : 80, txt = receiptHtml(lastSale), h = "";
-      pageStyle.textContent = "@page { size: " + mm + "mm auto; margin: 0; }";
-      printTicket.style.width = (mm - 6) + "mm"; printTicket.style.fontSize = mm === 58 ? "10px" : "12px";
-      ["EXEMPLAIRE CLIENT", "EXEMPLAIRE SERVICE"].forEach(function(t) {
-        h += "<div class='tk'><div style='text-align:center; font-weight:bold; margin-bottom:2mm;'>*** " + t + " ***</div>" + txt + "<div style='height:10mm;'></div></div>";
-      });
-      printTicket.innerHTML = h; document.body.classList.add("pt");
-    } else {
-      pageStyle.textContent = "@page { size: A4; margin: 12mm; }"; document.body.classList.remove("pt");
+  // IMPRESSION DIRECTE BLUETOOTH BLE / ESC-POS (58 mm)
+  // Variables globales à la session : l'imprimante reste mémorisée entre les ventes.
+  var btPrinterDevice = null;
+  var btPrinterCharacteristic = null;
+  var btPrinterWriteWithoutResponse = false;
+  var btPrinterConnecting = false;
+  var BT_OPTIONAL_SERVICES = [
+    "000018f0-0000-1000-8000-00805f9b34fb",
+    "0000ff00-0000-1000-8000-00805f9b34fb",
+    "49535343-fe7d-4ae5-8fa9-9fafd205e455"
+  ];
+
+  function btCleanText(value) {
+    return String(value == null ? "" : value)
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
+      .replace(/[–—]/g, "-").replace(/…/g, "...")
+      .replace(/[^\\x20-\\x7E]/g, "");
+  }
+
+  function btWrap(value, width) {
+    var source = btCleanText(value).replace(/[\\r\\n]+/g, " ").trim();
+    if (!source) return [""];
+    var words = source.split(/\\s+/), result = [], line = "";
+    words.forEach(function(word) {
+      while (word.length > width) {
+        if (line) { result.push(line); line = ""; }
+        result.push(word.slice(0, width));
+        word = word.slice(width);
+      }
+      if (!word) return;
+      if (!line) line = word;
+      else if ((line + " " + word).length <= width) line += " " + word;
+      else { result.push(line); line = word; }
+    });
+    if (line) result.push(line);
+    return result;
+  }
+
+  function btMakeReceiptLines(sale) {
+    var width = 32, lines = [];
+    function add(value) {
+      btWrap(value, width).forEach(function(line) { lines.push(line.slice(0, width)); });
     }
-    window.print();
+    function amount(label, value) {
+      var right = btCleanText(formatMoney(value));
+      var left = btCleanText(label);
+      if (left.length + right.length + 1 <= width) {
+        lines.push((left + " " + right).slice(0, width));
+      } else {
+        add(left);
+        add(right);
+      }
+    }
+    add(appData.shopName.toUpperCase());
+    if (appData.shopInfo) add(appData.shopInfo);
+    add("--------------------------------");
+    add("Facture: " + sale.id);
+    add("Date: " + sale.dateFull);
+    add("Client: " + sale.client);
+    if (sale.phone) add("Tel: " + sale.phone);
+    add("--------------------------------");
+    (sale.items || []).forEach(function(item) {
+      var quantity = item.mode
+        ? fmtQ(item.qty) + (item.mode === "carton" ? " carton(s)" : " kg")
+        : item.qty + " x";
+      add(quantity + " " + item.name);
+      amount("", lineTotal(item));
+      if (item.mode === "carton" && item.kg) add("Soit " + fmtQ(item.kg) + " kg");
+      if (item.disc) add("Remise -" + formatMoney(item.disc));
+    });
+    add("--------------------------------");
+    amount("TOTAL", sale.total);
+    if (sale.discount) amount("Remises", sale.discount);
+    amount("PAYE", sale.paid);
+    if (sale.total > sale.paid) amount("RESTE", sale.total - sale.paid);
+    add("--------------------------------");
+    add("Merci pour votre confiance !");
+    return lines.map(function(line) { return btCleanText(line).slice(0, width); });
+  }
+
+  function btHtmlToLines(element) {
+    var textContent = element ? (element.innerText || element.textContent || "") : "";
+    var result = [];
+    String(textContent).split(/\\r?\\n/).forEach(function(line) {
+      var trimmed = line.replace(/\\s+/g, " ").trim();
+      if (trimmed) btWrap(trimmed, 32).forEach(function(part) { result.push(part); });
+    });
+    return result;
+  }
+
+  function btIsConnected() {
+    return !!(btPrinterDevice && btPrinterDevice.gatt &&
+      btPrinterDevice.gatt.connected && btPrinterCharacteristic);
+  }
+
+  function btLocateWritableCharacteristic(server) {
+    return server.getPrimaryServices().then(function(services) {
+      var index = 0;
+      function inspectNextService() {
+        if (index >= services.length) return Promise.resolve(null);
+        var service = services[index++];
+        return service.getCharacteristics().then(function(chars) {
+          for (var i = 0; i < chars.length; i++) {
+            var props = chars[i].properties || {};
+            if (props.write || props.writeWithoutResponse) {
+              btPrinterCharacteristic = chars[i];
+              btPrinterWriteWithoutResponse = !!props.writeWithoutResponse && !props.write;
+              return chars[i];
+            }
+          }
+          return inspectNextService();
+        }).catch(function() { return inspectNextService(); });
+      }
+      return inspectNextService();
+    });
+  }
+
+  function btConnectPrinter() {
+    if (btIsConnected()) return Promise.resolve(btPrinterCharacteristic);
+    if (btPrinterConnecting) return Promise.reject(new Error("Une connexion Bluetooth est déjà en cours."));
+    if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
+      return Promise.reject(new Error("Web Bluetooth indisponible. Ouvre l'application dans Chrome sur Android via HTTPS."));
+    }
+    btPrinterConnecting = true;
+    return navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [
+        "000018f0-0000-1000-8000-00805f9b34fb",
+        "0000ff00-0000-1000-8000-00805f9b34fb",
+        "49535343-fe7d-4ae5-8fa9-9fafd205e455"
+      ]
+    }).then(function(device) {
+      btPrinterDevice = device;
+      device.addEventListener("gattserverdisconnected", function() {
+        btPrinterCharacteristic = null;
+        btPrinterWriteWithoutResponse = false;
+      });
+      return device.gatt.connect();
+    }).then(function(server) {
+      return btLocateWritableCharacteristic(server);
+    }).then(function(characteristic) {
+      if (!characteristic) {
+        throw new Error("Aucune caractéristique BLE inscriptible trouvée. L'imprimante n'expose peut-être pas ESC/POS via BLE.");
+      }
+      btPrinterCharacteristic = characteristic;
+      return characteristic;
+    }).catch(function(error) {
+      btPrinterCharacteristic = null;
+      throw error;
+    }).finally(function() {
+      btPrinterConnecting = false;
+    });
+  }
+
+  function btSendInChunks(data) {
+    var offset = 0, chunkSize = 20;
+    function sendNext() {
+      if (!btIsConnected()) return Promise.reject(new Error("L'imprimante Bluetooth est déconnectée."));
+      if (offset >= data.length) return Promise.resolve();
+      var chunk = data.slice(offset, Math.min(offset + chunkSize, data.length));
+      offset += chunk.length;
+      var characteristic = btPrinterCharacteristic;
+      var operation = btPrinterWriteWithoutResponse && characteristic.writeValueWithoutResponse
+        ? characteristic.writeValueWithoutResponse(chunk)
+        : characteristic.writeValue(chunk);
+      return operation.then(function() {
+        if (offset < data.length) {
+          return new Promise(function(resolve) { setTimeout(resolve, 20); }).then(sendNext);
+        }
+      });
+    }
+    return sendNext();
+  }
+
+  function btPrintTicket(sale) {
+    var encoder = new TextEncoder();
+    var bytes = [0x1B, 0x40]; // ESC @ : initialisation imprimante
+    var lines = btMakeReceiptLines(sale);
+    for (var copy = 0; copy < 2; copy++) {
+      bytes.push(0x1B, 0x61, 0x01, 0x1B, 0x45, 0x01);
+      var heading = copy === 0 ? "EXEMPLAIRE CLIENT" : "EXEMPLAIRE SERVICE";
+      bytes = bytes.concat(Array.from(encoder.encode(heading + "\\n")));
+      bytes.push(0x1B, 0x45, 0x00, 0x1B, 0x61, 0x00);
+      bytes = bytes.concat(Array.from(encoder.encode(lines.join("\\n"))));
+      if (copy === 0) bytes.push(0x0A, 0x0A);
+    }
+    // Deux seuls sauts de ligne à la fin du dernier exemplaire.
+    bytes.push(0x0A, 0x0A);
+    return btSendInChunks(new Uint8Array(bytes));
+  }
+
+  function btPrintDocument() {
+    if (docType === "ticket" && lastSale) return btPrintTicket(lastSale);
+    var lines = btHtmlToLines(el("printArea"));
+    if (!lines.length) return Promise.reject(new Error("Aucun contenu à imprimer."));
+    var encoder = new TextEncoder(), bytes = [0x1B, 0x40, 0x1B, 0x61, 0x00];
+    bytes = bytes.concat(Array.from(encoder.encode(lines.join("\\n") + "\\n\\n")));
+    return btSendInChunks(new Uint8Array(bytes));
+  }
+
+  // ACTIONS MODAL DOCUMENT : impression directe, sans fenêtre système.
+  el("btnPrintDoc").addEventListener("click", function() {
+    var button = el("btnPrintDoc");
+    button.disabled = true;
+    button.textContent = "Connexion / impression...";
+    btConnectPrinter().then(function() {
+      return btPrintDocument();
+    }).then(function() {
+      button.textContent = "Impression envoyee";
+      alert("Document envoyé à l'imprimante Bluetooth.");
+    }).catch(function(error) {
+      alert("Impression Bluetooth impossible : " + (error && error.message ? error.message : error));
+      button.textContent = docType === "ticket" ? "Imprimer Bluetooth (2 exemplaires)" : "Imprimer Bluetooth";
+    }).finally(function() {
+      button.disabled = false;
+    });
   });
   el("btnWhatsappDoc").addEventListener("click", function() {
     window.open("https://wa.me/?text=" + encodeURIComponent(lastWhatsappText), "_blank");
