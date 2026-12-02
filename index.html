@@ -76,27 +76,7 @@
   @media (min-width: 600px) { .modal-bg { align-items: center; padding: 15px; } .modal-box { border-radius: 10px; } }
   @keyframes up { from { transform: translateY(24px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-  
-  /* === DEBUT CSS RECU === */
-  .receipt-paper { background: #fff; border: 1px dashed #7d918d; padding: 15px; margin-bottom: 15px; }
-  .rc { font-family: Arial, Helvetica, sans-serif; color: #000; line-height: 1.3; background: #fff; padding: 10px; }
-  .rc-h { text-align: center; font-weight: bold; font-size: 18px; margin-bottom: 2px; } 
-  .rc-s { text-align: center; font-size: 14px; margin-bottom: 10px; }
-  .rc-meta { font-size: 14px; border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 6px 0; margin-bottom: 10px; font-weight: bold; }
-  .rc-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; padding: 8px 0; border-bottom: 1px dashed #000; font-weight: bold; font-size: 16px; }
-  .rc-qn { flex: 1; }
-  .rc-p { white-space: nowrap; }
-  .rc-sub { flex-basis: 100%; font-size: 13px; font-weight: normal; margin-top: 2px;}
-  .rc-tot { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #000; margin-top: 10px; padding-top: 8px; font-weight: bold; font-size: 20px; }
-  .rc-tot b { font-size: 22px; }
-  .rc-pay { display: flex; justify-content: space-between; font-size: 16px; margin-top: 5px; font-weight: bold; } 
-  .rc-rest { font-size: 18px; }
-  .rc-f { text-align: center; font-size: 14px; margin-top: 15px; font-weight: bold; }
-  .rc58 .rc-h { font-size: 16px; } 
-  .rc58 .rc-item { font-size: 14px; } 
-  .rc58 .rc-tot { font-size: 18px; } 
-  .rc58 .rc-tot b { font-size: 20px; }
-  /* === FIN CSS RECU === */
+  .receipt-paper { background: #fff; border: 1px dashed #7d918d; padding: 15px; font-family: monospace; font-size: 13px; color: #000; margin-bottom: 15px; }
 
   /* icônes */
   .nav-tab { display: flex; align-items: center; gap: 9px; }
@@ -212,4 +192,1156 @@
 
   .btn-primary { background: var(--ocean); } .btn-success { background: var(--ok); } .btn-danger { background: #e5484d; }
   .btn-warning { background: var(--sun); color: #3a2b00; border: 0; }
-  .section { border-color: var(--line); } .section h3 { border-left: 4px solid var(--ocean); padding
+  .section { border-color: var(--line); } .section h3 { border-left: 4px solid var(--ocean); padding-left: 10px; }
+
+  .stats-grid { background: none; border: 0; box-shadow: none; gap: 10px; }
+  .stats-grid .stat-box { border-radius: 10px; color: #fff; border-left: 0; }
+  .stats-grid .stat-box:nth-child(1) { background: linear-gradient(135deg, #0a7ea4, #35b6d6); }
+  .stats-grid .stat-box:nth-child(2) { background: linear-gradient(135deg, #159a63, #4cc98c); }
+  .stats-grid .stat-box:nth-child(3) { background: linear-gradient(135deg, #e0593a, #f3a04a); }
+  .stats-grid .stat-box .lbl { color: rgba(255,255,255,.88); }
+  .stats-grid .stat-box:nth-child(n) .val { color: #fff !important; }
+
+  .calc { display: grid; padding: 0; overflow: hidden; }
+  .calc-items { padding: 16px; } .calc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .calc-head h3 { margin: 0; }
+  .calc-pay { padding: 16px; background: #eef8fb; border-top: 1px solid var(--line); }
+  .calc-total { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, var(--ocean), var(--ok)); color: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .calc-total span { font-size: 13px; opacity: .92; } #cartTotalDisplay { color: #fff !important; font-size: 28px; font-weight: 700; }
+  #cartItemsList { color: #5b706c; font-size: 14px; }
+  @media (min-width: 720px) { .calc { grid-template-columns: 1.2fr 1fr; } .calc-pay { border-top: 0; border-left: 1px solid var(--line); }
+    #tabCaisse { display: block; } #tabCaisse > .section { margin-bottom: 16px; } #tabCaisse > .section:nth-child(3) { position: static; } #tabCaisse > .stats-grid { margin-bottom: 16px; } }
+
+  .chips .k-poisson { border-color: var(--c-poisson); color: var(--c-poisson); } .chips .k-viande { border-color: var(--c-viande); color: var(--c-viande); } .chips .k-fruits { border-color: var(--c-fruits); color: #c96a0b; }
+  .chips .k-all { border-color: #3d524e; color: #3d524e; }
+  .chips button.on { color: #fff; } .chips .k-all.on { background: #3d524e; } .chips .k-poisson.on { background: var(--c-poisson); } .chips .k-viande.on { background: var(--c-viande); } .chips .k-fruits.on { background: var(--c-fruits); border-color: var(--c-fruits); }
+
+  .prod-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .prod-btn { padding: 0; overflow: hidden; display: block; --cc: var(--c-poisson); box-shadow: 0 1px 3px rgba(11,61,107,.12); }
+  .prod-btn.c-viande { --cc: var(--c-viande); } .prod-btn.c-fruits { --cc: var(--c-fruits); }
+  .prod-btn::after { display: none; } .prod-btn:hover { border-color: var(--cc); box-shadow: 0 4px 12px rgba(11,61,107,.2); }
+  .pimg { position: relative; height: 92px; background-size: cover; background-position: center; --i: inherit; }
+  .prod-btn .pimg { --i: inherit; }
+  .pimg.c-poisson { background-color: #1d8fd6; background-image: linear-gradient(135deg, #1d8fd6, #6fd3e8); }
+  .pimg.c-viande { background-color: #d6453d; background-image: linear-gradient(135deg, #d6453d, #f08a6b); }
+  .pimg.c-fruits { background-color: #f08a24; background-image: linear-gradient(135deg, #f08a24, #ffc46b); }
+  .pbody { padding: 9px 11px 11px; }
+  .prod-price { color: var(--cc); }
+  .prod-btn:has(.stock-low) { border-color: #f0bdb2; background: #fffaf9; }
+  .prod-btn .pimg::after { content: ""; position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; background: #fff; opacity: .85; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+  .prod-btn .pimg[style*="url"]::after { display: none; }
+  .photo-pick { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; } .photo-pick .pimg { width: 84px; height: 62px; border-radius: 8px; flex: none; }
+  .thumb { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+  #qtyCalc { background: #e6f6ee !important; border: 1px solid #b8e4cc; }
+
+  /* ===== Caisse : terminal POS sombre ===== */
+  .card-login h2::before { display: none; }
+  #tabCaisse { background: #121821; border-radius: 12px; padding: 14px; }
+  #tabCaisse .stat-box { padding: 9px 12px; } #tabCaisse .stats-grid .stat-box:nth-child(n) .val { font-size: 17px; } #tabCaisse .stats-grid { margin-bottom: 12px; }
+  #tabCaisse .muted { color: #8697a0; }
+  #tabCaisse .fld { background-color: #0e131b; border-color: #2c3646; color: #e8eef2; margin-bottom: 0; }
+  #tabCaisse .fld::placeholder { color: #7f8c9a; }
+  #tabCaisse input[type=search] { background-color: #0e131b; margin-bottom: 10px; }
+  #tabCaisse .chips button { background: transparent; } #tabCaisse .chips .k-all { color: #cbd5e1; border-color: #4a5668; } #tabCaisse .chips .k-all.on { background: #4a5668; color: #fff; }
+  .pos { margin-bottom: 70px; }
+  .pos-ticket { background: #f4f7f9; color: var(--ink); border-radius: 10px 10px 0 0; overflow: hidden; }
+  .pos-th { display: flex; justify-content: space-between; padding: 10px 14px; font-size: 12px; color: #5b706c; border-bottom: 1px solid #dde5e8; }
+  #cartItemsList { min-height: 110px; max-height: 250px; overflow-y: auto; }
+  .tk-line { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #e3eaed; }
+  .tk-name { flex: 1; font-size: 14px; } .tk-name small { display: block; color: #c2412a; font-size: 12px; }
+  .tk-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tk-rm { border: 0; background: #fde8e6; color: #c2412a; width: 30px; height: 30px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  .tk-empty { padding: 36px 14px; text-align: center; color: #8697a0; }
+  .pos-net { background: #1b2330; border-radius: 0 0 10px 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .pos-meta { display: flex; justify-content: space-between; color: #9aa8b6; font-size: 13px; }
+  .pos-meta b { color: #e8eef2; }
+  .pos-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+  .pos-total span { font-size: 22px; font-weight: 800; color: #3ddc84; }
+  .pos-total #cartTotalDisplay { color: #3ddc84 !important; font-size: 30px; font-weight: 800; }
+  .pos-pay { background: #1b2330; border-radius: 10px; padding: 12px; margin-bottom: 12px; display: grid; gap: 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0 0 12px; }
+  .tile { display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; padding: 12px; border: 0; border-radius: 10px; color: #fff; text-align: left; cursor: pointer; background-size: cover; background-position: center; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+  .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+  .tile.c-poisson { background-color: #00838f; } .tile.c-viande { background-color: #b8402f; } .tile.c-fruits { background-color: #c77700; }
+  .act-red { background: #d92f27; } .act-purple { background: #7b22a3; } .act-blue { background: #0b6fd6; }
+  .t-name { font-size: 16px; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  .t-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-top: 8px; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  .t-car { font-size: 12px; opacity: .9; } .t-low { background: #fff; color: #b3261e; padding: 0 6px; border-radius: 4px; font-weight: 700; text-shadow: none; }
+  .pos-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #0e131b; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid #2c3646; color: #a8b5c2; }
+  @media (min-width: 900px) { .pos-bar { left: 230px; } }
+  .btn-enc { flex: 1; max-width: 340px; min-height: 48px; border: 0; border-radius: 8px; background: #1f9d4d; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+  .btn-enc:active { filter: brightness(.9); }
+
+  /* ===== Tuiles compactes, ticket lisible, mode paysage ===== */
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
+  .tile { min-height: 60px; padding: 7px 9px; border-radius: 8px; box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  .t-name { font-size: 13px; } .t-sub { font-size: 11.5px; margin-top: 4px; } .t-car { font-size: 10.5px; }
+  .pos-th { font-size: 13px; color: #c62828; font-weight: 600; }
+  #cartItemsList { max-height: 300px; }
+  .tk-line { padding: 11px 14px; }
+  .tk-name { font-size: 18px; color: #c62828; } .tk-name small { font-size: 14px; color: #8e1b1b; }
+  .tk-amt { font-size: 19px; color: #c62828; }
+  .tk-empty { color: #c62828; opacity: .75; font-size: 16px; }
+  .pos-left { margin-bottom: 12px; }
+  @media (min-width: 640px) and (orientation: landscape), (min-width: 1000px) {
+    .pos { display: grid; grid-template-columns: minmax(280px, 40%) minmax(0, 1fr); gap: 14px; align-items: start; }
+    .pos-left { position: sticky; top: 56px; margin-bottom: 0; }
+    #cartItemsList { max-height: calc(100vh - 300px); min-height: 90px; }
+  }
+  @media (min-width: 900px) { .pos-left { top: 12px; } }
+
+  /* ===== Bascule manuelle de l'affichage ===== */
+  .btn-lay { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #2c3646; color: #e8eef2; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .pos-bar #posBarCount { flex: none; font-size: 13px; }
+  body.lay-split .pos { display: grid; grid-template-columns: minmax(150px, 42%) minmax(0, 1fr); gap: 10px; align-items: start; }
+  body.lay-split .pos-left { position: sticky; top: 56px; margin-bottom: 0; }
+  body.lay-split #cartItemsList { max-height: calc(100vh - 300px); min-height: 90px; }
+  body.lay-split .tiles { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  @media (min-width: 640px) { body.lay-split .pos { grid-template-columns: minmax(280px, 40%) minmax(0, 1fr); gap: 14px; } body.lay-split .tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
+  @media (max-width: 639px) {
+    body.lay-split .tk-line { padding: 8px 8px; gap: 6px; } body.lay-split .tk-name { font-size: 14px; } body.lay-split .tk-name small { font-size: 12px; } body.lay-split .tk-amt { font-size: 15px; }
+    body.lay-split .pos-total { flex-direction: column; align-items: flex-start; } body.lay-split .pos-total span { font-size: 13px; } body.lay-split .pos-total #cartTotalDisplay { font-size: 22px; }
+    body.lay-split .tile { padding: 6px 7px; } body.lay-split .t-name { font-size: 12px; }
+  }
+  body.lay-stack .pos { display: block; }
+  body.lay-stack .pos-left { position: static; margin-bottom: 12px; }
+  body.lay-stack #cartItemsList { max-height: 300px; }
+
+  /* ===== Reçu : gros caractères en gras pour le service ===== */
+  .rc { font-family: Arial, Helvetica, sans-serif; color: #000; line-height: 1.25; }
+  .rc-h { text-align: center; font-weight: 800; font-size: 16px; } .rc-s { text-align: center; font-size: 12px; margin-bottom: 4px; }
+  .rc-meta { font-size: 12px; border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 4px 0; margin-bottom: 4px; }
+  .rc-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; padding: 6px 0; border-bottom: 1px dashed #000; font-weight: 800; }
+  .rc-qn, .rc-p { font-size: 20px; } .rc-p { white-space: nowrap; }
+  .rc-sub { flex-basis: 100%; font-size: 14px; font-weight: 700; }
+  .rc-tot { display: flex; justify-content: space-between; align-items: baseline; border-top: 3px solid #000; margin-top: 6px; padding-top: 6px; font-weight: 900; }
+  .rc-tot span { font-size: 22px; } .rc-tot b { font-size: 28px; }
+  .rc-pay { display: flex; justify-content: space-between; font-size: 15px; margin-top: 3px; } .rc-rest { font-weight: 900; font-size: 18px; }
+  .rc-f { text-align: center; font-size: 12px; margin-top: 8px; }
+  .rc58 .rc-qn, .rc58 .rc-p { font-size: 16px; } .rc58 .rc-tot span { font-size: 18px; } .rc58 .rc-tot b { font-size: 22px; }
+
+  /* ===== Stock : synthèse par genre, quantités en bleu ===== */
+  .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .sc { --cc: #3d524e; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--cc); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+  .sc.c-poisson, tr.grp.c-poisson { --cc: var(--c-poisson); } .sc.c-viande, tr.grp.c-viande { --cc: var(--c-viande); } .sc.c-fruits, tr.grp.c-fruits { --cc: var(--c-fruits); } .sc.c-autre, tr.grp.c-autre { --cc: #6b6fb3; }
+  .sc.on { box-shadow: 0 0 0 2px var(--cc); } .sc small { display: block; color: #5b706c; }
+  .sc-n { font-weight: 700; color: var(--cc); } .sc-q { font-size: 22px; font-weight: 800; color: #0b6fd6; }
+  .qty { color: #0b6fd6; font-weight: 800; font-size: 16px; } .lowtag { color: #c2412a; font-weight: 700; font-size: 12px; }
+  tr.grp td { background: #eef4f6; border-left: 4px solid var(--cc); font-size: 13px; }
+  .chips .k-autre { border-color: #6b6fb3; color: #6b6fb3; } .chips .k-autre.on { background: #6b6fb3; border-color: #6b6fb3; color: #fff; }
+  .tile.c-autre { background-color: #5a5f9e; }
+
+  .valb, .sc small b { font-weight: 800; color: var(--ink); } .sc small b { font-size: 15px; }
+</style>
+<meta name="theme-color" content="#1b2b2e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissonnerie Pro">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- 1. ECRAN DE CONNEXION -->
+<div id="loginScreen">
+  <div class="card-login">
+    <h2>🐟 Poissonnerie Pro</h2>
+    <div id="licenseBannerLogin" class="demo-badge">Vérification de la licence...</div>
+    
+    <div id="loginFormBox">
+      <div class="input-group">
+        <label>Identifiant (Login)</label>
+        <input type="text" id="loginUser" placeholder="Ex: patron ou caisse" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label>Mot de passe</label>
+        <input type="password" id="loginPass" placeholder="••••••">
+      </div>
+      <div id="loginError" style="color:#dc2626; font-size:13px; margin-bottom:10px; font-weight:600;"></div>
+      <button type="button" id="btnDoLogin" class="btn btn-primary">Se connecter</button>
+      <p id="defaultHint" class="hidden" style="font-size:12px; color:#64748b; text-align:center; margin-top:12px;"></p>
+    </div>
+
+    <!-- ECRAN BLOCAGE DEMO EXPIREE -->
+    <div id="expiredBox" class="hidden">
+      <p id="expiredMsg" style="color:#dc2626; font-weight:700; text-align:center;">Votre période d'essai de 3 jours est terminée.</p>
+      <div id="expUrlBox" class="input-group"><label>URL du projet</label><input type="url" id="expUrl" placeholder="https://xxxx.supabase.co"></div>
+      <div id="expKeyBox" class="input-group"><label>Clé publique (anon key)</label><input type="text" id="expKey"></div>
+      <div class="input-group"><label>Code boutique</label><input type="text" id="expShop" placeholder="Ex: oceanfrais01" autocomplete="off"></div>
+      <div class="input-group"><label>Mot de passe de la boutique</label><input type="password" id="expSecret" placeholder="6 caractères minimum"></div>
+      <button type="button" id="btnExpConnect" class="btn btn-success">Connecter / Vérifier ma licence</button>
+      <div id="expStatus" class="muted" style="margin-top:8px; text-align:center;"></div>
+    </div>
+
+    <div style="margin-top:20px; border-top:1px solid #e2e8f0; padding-top:12px; text-align:center;">
+      <button type="button" id="btnOpenAdminGen" style="background:none; border:none; color:#64748b; font-size:12px; text-decoration:underline; cursor:pointer;">🛡️ Espace Concepteur (Gérer les licences)</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. APPLICATION PRINCIPALE -->
+<div id="mainApp" class="hidden">
+  <header>
+    <div>
+      <h1 id="headerShopName">Ma Poissonnerie</h1>
+      <div id="headerLicenseInfo" style="font-size:11px; color:#fbbf24;"></div>
+      <div id="syncBadge" style="font-size:11px; color:#9db2ae;"></div>
+    </div>
+    <button type="button" id="btnLogout" class="btn btn-danger btn-sm">Quitter</button>
+  </header>
+
+  <div class="nav-tabs" id="navTabsBar">
+    <button type="button" class="nav-tab active" data-tab="tabCaisse">Caisse</button>
+    <button type="button" class="nav-tab" data-tab="tabVentes">Ventes et pertes</button>
+    <button type="button" class="nav-tab" data-tab="tabStock" id="navStock">Stock</button>
+    <button type="button" class="nav-tab owner-only" data-tab="tabDepenses">Dépenses</button>
+    <button type="button" class="nav-tab" data-tab="tabFourn">Fournisseurs et bénéfices</button>
+    <button type="button" class="nav-tab owner-only" data-tab="tabBilan">Bilans</button>
+    <button type="button" class="nav-tab owner-only" data-tab="tabParams">Accès et licence</button>
+  </div>
+
+  <div class="container">
+    <div id="alertBar" class="hidden"></div>
+    <!-- ONGLET 1: CAISSE -->
+    <div id="tabCaisse" class="tab-panel">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="lbl">Ventes du jour</div><div class="val" id="statVentesJour">0 F</div></div>
+        <div class="stat-box"><div class="lbl">Encaissé</div><div class="val" style="color:#16a34a;" id="statEncaisseJour">0 F</div></div>
+        <div class="stat-box"><div class="lbl">Crédits en cours</div><div class="val" style="color:#dc2626;" id="statCreditsTotal">0 F</div></div>
+      </div>
+
+      <div class="pos">
+        <div class="pos-left">
+        <div class="pos-ticket">
+          <div class="pos-th"><span>Ticket en cours</span><span id="posCount2">0 article</span></div>
+          <div id="cartItemsList"></div>
+        </div>
+        <div class="pos-net">
+          <div class="pos-meta"><span>Articles : <b id="posCount">0</b></span><span>Remises : <b id="posDisc">0 F</b></span></div>
+          <div class="pos-total"><span>NET À PAYER</span><b id="cartTotalDisplay">0 F</b></div>
+        </div>
+        <div id="payBox" class="pos-pay hidden">
+          <input type="text" id="saleClientName" class="fld" placeholder="Nom du client (obligatoire si crédit)">
+          <input type="tel" id="saleClientPhone" class="fld" placeholder="Téléphone (WhatsApp)">
+          <input type="number" id="saleAmountPaid" class="fld" placeholder="Montant versé (vide = payé en totalité)">
+        </div>
+        </div>
+        <div class="pos-right">
+        <input type="search" id="searchCaisse" class="fld" placeholder="Rechercher un produit…">
+        <div class="chips" data-chips></div>
+        <div class="tiles" id="caisseProdGrid"></div>
+        <div class="tiles">
+          <button type="button" id="btnClearCart" class="tile act-red"><div class="t-name">Vider le ticket</div><div class="t-sub">Annuler la saisie</div></button>
+          <button type="button" id="tilePay" class="tile act-purple"><div class="t-name">Client et paiement</div><div class="t-sub">Nom, crédit, acompte</div></button>
+          <button type="button" id="tileNewProd" class="tile act-blue owner-only"><div class="t-name">+ Nouveau produit</div><div class="t-sub">Prix, photo, seuil</div></button>
+        </div>
+        </div>
+      </div>
+      <div class="pos-bar"><span id="posBarCount">0 article</span><button type="button" id="btnLayout" class="btn-lay">Vue auto</button><button type="button" id="btnValidateSale" class="btn-enc">Encaisser</button></div>
+
+
+    </div>
+
+    <!-- ONGLET 2: VENTES & CREDITS -->
+    <div id="tabVentes" class="tab-panel hidden">
+      <div class="section">
+        <h3>Historique des Ventes & Crédits</h3>
+        <input type="search" id="searchSales" class="fld" placeholder="Rechercher un client, téléphone ou n° de facture…">
+        <div class="row"><div><label class="muted">Du</label><input type="date" id="salesFrom" class="fld"></div><div><label class="muted">Au</label><input type="date" id="salesTo" class="fld"></div></div>
+        <div id="salesFilterInfo" class="muted" style="margin-bottom:8px;"></div>
+        <div style="margin-bottom:10px;">
+          <label><input type="checkbox" id="filterCreditsOnly"> Afficher uniquement les crédits non soldés</label>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Client</th><th>Total</th><th>Reste</th><th>Action</th></tr>
+            </thead>
+            <tbody id="salesHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    <div class="section">
+        <h3>Pertes (invendus, avaries…)</h3>
+        <select id="lossProd" class="fld"></select>
+        <div class="row"><input type="number" id="lossQty" class="fld" step="0.1" placeholder="Quantité perdue (kg)"><select id="lossMotif" class="fld"></select></div>
+        <input type="text" id="lossNote" class="fld" placeholder="Précision (optionnel)">
+        <button type="button" id="btnAddLoss" class="btn btn-warning">Enregistrer la perte</button>
+        <div id="lossSummary" style="margin-top:12px;"></div>
+        <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Poisson</th><th>Kg</th><th>Motif</th></tr></thead><tbody id="lossList"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ONGLET 3: STOCK -->
+    <div id="tabStock" class="tab-panel hidden">
+      <div id="stockSummary" class="sum-grid"></div>
+      <div class="section owner-only"><button type="button" id="btnNewProd" class="btn btn-primary">+ Nouveau produit</button></div>
+
+      <div class="section">
+        <h3>Détail du stock (en kg)</h3>
+        <div class="row" style="margin-bottom:10px;"><button type="button" id="btnStockPrint" class="btn btn-primary btn-sm">Imprimer / PDF</button><button type="button" id="btnStockCsv" class="btn btn-dark btn-sm">Télécharger (Excel)</button></div>
+        <input type="search" id="searchStock" class="fld" placeholder="Rechercher un produit…">
+        <div class="chips" data-chips></div>
+        <table>
+          <thead>
+            <tr><th>Produit</th><th>Stock disponible</th><th>Seuil</th><th>Prix kg / carton</th><th id="thVal" class="hidden">Valeur</th><th></th></tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ONGLET DEPENSES -->
+    <div id="tabDepenses" class="tab-panel hidden">
+      <div class="section">
+        <h3>Enregistrer une dépense</h3>
+        <div class="row"><select id="expCat" class="fld"></select><input type="number" id="expAmount" class="fld" placeholder="Montant (F)"></div>
+        <input type="text" id="expLabel" class="fld" placeholder="Détail (ex: 5 sacs de glace)">
+        <button type="button" id="btnAddExpense" class="btn btn-warning">Enregistrer la dépense</button>
+      </div>
+      <div class="section">
+        <h3>Toutes les dépenses</h3>
+        <select id="expPeriod" class="fld"><option value="day">Aujourd'hui</option><option value="month" selected>Ce mois</option><option value="all">Depuis le début</option></select>
+        <div id="expSummary"></div>
+        <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Catégorie</th><th>Détail</th><th>Montant</th><th></th></tr></thead><tbody id="expList"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ONGLET FOURNISSEURS (CODE) -->
+    <div id="tabFourn" class="tab-panel hidden">
+      <div id="fournLock" class="section" style="text-align:center;">
+        <h3>Zone réservée au patron</h3>
+        <p id="pinInfo" class="muted"></p>
+        <input type="password" id="pinInput" class="fld" inputmode="numeric" maxlength="6" placeholder="Code (4 à 6 chiffres)" style="text-align:center; font-size:22px; letter-spacing:6px;">
+        <button type="button" id="btnPinOk" class="btn btn-primary"></button>
+      </div>
+      <div id="fournBody" class="hidden">
+        <div class="section">
+          <h3>Bénéfices</h3>
+          <select id="profPeriod" class="fld"><option value="day">Aujourd'hui</option><option value="month" selected>Ce mois</option><option value="all">Depuis le début</option></select>
+          <div id="profitBox"></div>
+        </div>
+        <div class="section">
+          <h3>Nouveau fournisseur</h3>
+          <div class="row"><input type="text" id="fName" class="fld" placeholder="Nom du grossiste"><input type="tel" id="fPhone" class="fld" placeholder="Téléphone"></div>
+          <input type="text" id="fRef" class="fld" placeholder="Référence (n° client, RCCM, adresse…)">
+          <button type="button" id="btnAddSup" class="btn btn-dark">+ Ajouter le fournisseur</button>
+        </div>
+        <div class="section">
+          <h3>Fournisseurs : montants dus</h3>
+          <div style="overflow-x:auto;"><table><thead><tr><th>Fournisseur</th><th>Acheté</th><th>Payé</th><th>DÛ</th><th></th></tr></thead><tbody id="supBody"></tbody></table></div>
+        </div>
+        <div class="section">
+          <h3>Enregistrer un approvisionnement</h3>
+          <select id="spSup" class="fld"></select>
+          <select id="spProd" class="fld"></select>
+          <div class="row"><input type="number" id="spQty" class="fld" step="0.1" placeholder="Quantité"><select id="spUnit" class="fld"><option value="kg">kg</option><option value="carton">cartons</option></select></div>
+          <div class="row"><input type="number" id="spTotal" class="fld" placeholder="Prix d'achat TOTAL (F)"><input type="number" id="spPaid" class="fld" placeholder="Payé maintenant (F)"></div>
+          <input type="text" id="spRef" class="fld" placeholder="N° bon / facture fournisseur">
+          <button type="button" id="btnAddSupply" class="btn btn-success">Valider l'arrivage (ajoute au stock)</button>
+        </div>
+        <div class="section">
+          <h3>Historique approvisionnements & paiements</h3>
+          <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Fournisseur</th><th>Détail</th><th>Montant</th></tr></thead><tbody id="histBody"></tbody></table></div>
+        </div>
+        <div class="row"><button type="button" id="btnChangePin" class="btn btn-dark">Changer le code</button><button type="button" id="btnLockFourn" class="btn btn-danger">🔒 Verrouiller</button></div>
+      </div>
+    </div>
+
+    <!-- BILAN PDF (PROPRIETAIRE) -->
+    <div id="tabBilan" class="tab-panel hidden">
+      
+
+      <div class="section">
+        <h3>Rapports & Bilans PDF</h3>
+        <div class="row"><div><label class="muted">Bilan du</label><input type="date" id="bilFrom" class="fld"></div><div><label class="muted">au</label><input type="date" id="bilTo" class="fld"></div></div>
+        <div class="chips"><button type="button" id="bilToday">Aujourd'hui</button><button type="button" id="bilMonth">Ce mois</button><button type="button" id="bilAll">Tout</button></div>
+        <div id="bilanSummaryBox" style="background:#f8fafc; padding:12px; border-radius:8px; margin-bottom:15px; font-size:14px; line-height:1.6;"></div>
+        <button type="button" id="btnGenerateBilanPDF" class="btn btn-primary" style="margin-bottom:10px;">Générer le bilan (PDF)</button>
+        <button type="button" id="btnGenerateClientsPDF" class="btn btn-dark">Fiche des clients (PDF)</button>
+      </div>
+    </div>
+
+    <!-- ONGLET 5: ACCES & LICENCE (PROPRIETAIRE) -->
+    <div id="tabParams" class="tab-panel hidden">
+      <div class="section">
+        <h3>Synchronisation en ligne</h3>
+        <p class="muted" style="margin-top:0;">Sauvegarde en ligne et partage entre vos appareils (5 appareils maximum par boutique).</p>
+        <input type="url" id="syUrl" class="fld" placeholder="URL du projet (https://xxxx.supabase.co)">
+        <input type="text" id="syKey" class="fld" placeholder="Clé publique (anon key)">
+        <input type="text" id="syShop" class="fld" placeholder="Code boutique (ex: oceanfrais01)">
+        <input type="password" id="sySecret" class="fld" placeholder="Mot de passe de la boutique (6 caractères minimum)">
+        <button type="button" id="btnSyncSave" class="btn btn-primary">Enregistrer et synchroniser</button>
+        <div id="syncStatus" class="muted" style="margin-top:8px;">Non configurée</div>
+      </div>
+      <div class="section">
+        <h3>Sauvegarde des données</h3>
+        <div class="row"><button type="button" id="btnExport" class="btn btn-dark">Exporter (fichier)</button><label class="btn btn-dark" for="fileImport" style="margin:0;">Importer un fichier</label><input type="file" id="fileImport" accept=".json,application/json" hidden></div>
+      </div>
+      <div class="section">
+        <h3>Sauvegarde du soir</h3>
+        <p class="muted" style="margin:0 0 8px;">Chaque soir à l'heure choisie, l'application garde une copie sur cet appareil (14 jours) et vous propose de l'envoyer. Le fichier se réimporte avec « Importer un fichier ».</p>
+        <input type="email" id="bkEmail" class="fld" placeholder="E-mail de destination">
+        <input type="tel" id="bkWa" class="fld" placeholder="WhatsApp, format international sans + (ex: 2250707070707)">
+        <div class="row" style="align-items:center; gap:10px;"><label style="margin:0;">Heure</label><input type="time" id="bkHour" class="fld" value="21:00" style="max-width:130px;"><label style="margin:0;"><input type="checkbox" id="bkOn"> Activer</label></div>
+        <div class="row" style="margin-top:8px;"><button type="button" id="btnBkSaveCfg" class="btn btn-primary">Enregistrer</button><button type="button" id="btnBkNow" class="btn btn-dark">Envoyer maintenant</button><button type="button" id="btnBkRestore" class="btn btn-dark">Restaurer une copie</button></div>
+        <div id="bkStatus" class="muted" style="margin-top:8px;"></div>
+        <div id="bkList" style="margin-top:8px;"></div>
+      </div>
+      <div class="section">
+        <h3>Informations de la Poissonnerie</h3>
+        <div class="input-group"><label>Nom de la boutique</label><input type="text" id="cfgShopName"></div>
+        <div class="input-group"><label>Téléphone / Adresse</label><input type="text" id="cfgShopInfo"></div>
+        <button type="button" id="btnSaveShopInfo" class="btn btn-primary">Enregistrer Infos Boutique</button>
+      </div>
+
+      <div class="section">
+        <h3>Modifier les accès (Login & Mot de passe)</h3>
+        <div class="input-group"><label>Login Propriétaire</label><input type="text" id="cfgOwnerUser"></div>
+        <div class="input-group"><label>Mot de passe Propriétaire</label><input type="password" id="cfgOwnerPass" placeholder="Laisser vide pour ne pas changer" autocomplete="new-password"></div>
+        <div class="input-group"><label>Login Caissière</label><input type="text" id="cfgCashierUser"></div>
+        <div class="input-group"><label>Mot de passe Caissière</label><input type="password" id="cfgCashierPass" placeholder="Laisser vide pour ne pas changer" autocomplete="new-password"></div>
+        <button type="button" id="btnSaveCredentials" class="btn btn-success">Mettre à jour les accès</button>
+      </div>
+
+      <div class="section">
+        <h3>Licence Logiciel</h3>
+        <p style="font-size:13px;">ID Appareil : <b id="paramDeviceId"></b></p>
+        <p style="font-size:13px;">Statut : <b id="paramLicenseStatus"></b></p>
+        <p style="font-size:13px;">Code boutique : <b id="paramShopCode"></b></p>
+        <p class="muted" style="margin:0;">La licence est gérée en ligne. Pour renouveler, communiquez votre code boutique au concepteur.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ARTICLE -->
+<div id="qtyModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3 id="qtyModalTitle">Ajouter au panier</h3>
+    <label class="muted">Type de vente</label><select id="qtyMode" class="fld"></select>
+    <label class="muted">Quantité (kg ou cartons)</label><input type="number" id="qtyModalInput" class="fld" step="0.1" value="1">
+    <label class="muted">Remise</label>
+    <div class="row"><input type="number" id="qtyDisc" class="fld" placeholder="0"><select id="qtyDiscType" class="fld"><option value="pct">%</option><option value="fix">FCFA</option></select></div>
+    <div id="qtyCalc" style="background:#f1f5f9; padding:10px; border-radius:8px; margin-bottom:12px; font-size:14px;"></div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" id="btnCancelQty" class="btn btn-dark">Annuler</button>
+      <button type="button" id="btnConfirmQty" class="btn btn-success">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRODUIT -->
+<div id="prodModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3 id="prodModalTitle">Poisson</h3>
+    <select id="pmCat" class="fld"><option value="poisson">Poisson</option><option value="viande">Viande</option><option value="fruits">Fruits de mer</option><option value="autre">Autres</option></select>
+    <input type="text" id="pmName" class="fld" placeholder="Nom (ex: Thon, Poulet, Crevettes)">
+    <div class="row"><input type="number" id="pmPk" class="fld" placeholder="Prix DÉTAIL /kg"><input type="number" id="pmPc" class="fld" placeholder="Prix CARTON"></div>
+    <div class="row"><input type="number" id="pmKc" class="fld" placeholder="Kg par carton"><input type="number" id="pmTh" class="fld" placeholder="Seuil d'alerte (kg)"></div>
+    <div class="photo-pick"><div id="pmPreview" class="pimg"></div><div><label class="btn btn-dark btn-sm" for="pmPhoto" style="margin:0 6px 0 0;">Ajouter une photo</label><input type="file" id="pmPhoto" accept="image/*" hidden><button type="button" id="pmPhotoDel" class="btn btn-dark btn-sm">Retirer</button></div></div>
+    <input type="number" id="pmCost" class="fld" placeholder="Prix d'achat moyen /kg (optionnel, confidentiel)">
+    <div id="pmStockBox"><input type="number" id="pmStock" class="fld" placeholder="Stock initial (kg)"></div>
+    <button type="button" id="btnDelProd" class="btn btn-danger btn-sm hidden" style="margin-bottom:10px;">Retirer ce produit du catalogue</button>
+    <div style="display:flex; gap:10px;"><button type="button" id="btnCancelProd" class="btn btn-dark">Annuler</button><button type="button" id="btnSaveProd" class="btn btn-success">Enregistrer</button></div>
+  </div>
+</div>
+
+<!-- MODAL FACTURE / BILAN PDF -->
+<div id="docModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div id="printArea" class="receipt-paper"></div>
+    <div id="ticketWidthBox" class="hidden"><label class="muted">Largeur du papier thermique</label><select id="ticketMm" class="fld"><option value="80">80 mm (standard)</option><option value="58">58 mm (petit)</option></select><p class="muted" style="margin:0 0 8px;">🖨️ 2 exemplaires seront imprimés : client + boutique.</p></div>
+    <label class="muted" style="display:block; margin-bottom:4px;">Vitesse d'envoi à l'imprimante</label><select id="btSpeed" class="fld" style="margin-bottom:8px;"><option value="20">Sûre (20 octets, plus lente)</option><option value="100">Normale (100 octets)</option><option value="180">Rapide (180 octets)</option></select>
+    <button type="button" id="btnPrintDoc" class="btn btn-primary" style="margin-bottom:8px;">Imprimer</button>
+    <button type="button" id="btnWhatsappDoc" class="btn btn-success" style="margin-bottom:8px;">Envoyer sur WhatsApp</button>
+    <button type="button" id="btnCloseDoc" class="btn btn-dark">Fermer</button>
+  </div>
+</div>
+
+<!-- MODAL GENERATEUR CLE CONCEPTEUR -->
+<div id="adminGenModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3>🛡️ Espace Concepteur</h3>
+    <div class="input-group">
+      <label>Code Maître Concepteur</label>
+      <input type="password" id="masterSecretInput" placeholder="Code maître" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label>Code boutique du client</label>
+      <input type="text" id="clientShopInput" placeholder="Ex: oceanfrais01" autocomplete="off">
+    </div>
+    <div id="admCfgBox"><div class="input-group"><label>URL du projet</label><input type="url" id="admUrl" placeholder="https://xxxx.supabase.co"></div><div class="input-group"><label>Clé publique (anon key)</label><input type="text" id="admKey"></div></div>
+    <div class="input-group">
+      <label>Durée de validité de la licence</label>
+      <select id="licDuration"><option value="7">7 jours</option><option value="30" selected>1 mois (30 jours)</option><option value="90">3 mois (90 jours)</option><option value="180">6 mois (180 jours)</option><option value="365">1 an (365 jours)</option><option value="0">Illimitée (permanente)</option><option value="custom">Autre durée…</option></select>
+    </div>
+    <div class="input-group hidden" id="licCustomBox"><label>Nombre de jours (1 à 46000)</label><input type="number" id="licCustomDays" placeholder="Ex: 45"></div>
+    <button type="button" id="btnGenerateKey" class="btn btn-primary" style="margin-bottom:10px;">Appliquer la licence</button>
+    <div id="generatedKeyResult" style="background:#dcfce7; color:#166534; padding:12px; border-radius:8px; font-weight:800; text-align:center; margin-bottom:10px;" class="hidden"></div>
+    <button type="button" id="btnCloseAdminGen" class="btn btn-dark">Fermer</button>
+  </div>
+</div>
+
+<div id="backupBanner" class="hidden" style="position:fixed; left:10px; right:10px; bottom:10px; z-index:9999; background:#0f766e; color:#fff; border-radius:12px; padding:12px; box-shadow:0 6px 24px rgba(0,0,0,.35);">
+  <div style="font-weight:800;">💾 Sauvegarde du soir prête</div>
+  <div id="bkBannerTo" style="font-size:12px; margin:4px 0 8px;"></div>
+  <div style="display:flex; gap:8px;"><button type="button" id="btnBkSend" class="btn btn-dark" style="flex:1;">Envoyer</button><button type="button" id="btnBkLater" class="btn" style="flex:none;">Plus tard</button></div>
+</div>
+<script>
+(function() {
+  // UTILITAIRES DOM & STOCKAGE SECURISE
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  
+  // === CONFIG SAAS : renseignez ici l'URL et la clé publique (anon) de votre projet Supabase ===
+  var SAAS = { url: "https://xhlqydxobwyiyigsanjc.supabase.co", key: "sb_publishable_X8zhclvDp3z6op6sLLFfmw_LPzx-mO3" };
+  var memoryStorage = {};
+  function getStore(key) {
+    try {
+      var val = localStorage.getItem(key);
+      return val !== null ? val : (memoryStorage[key] || null);
+    } catch (e) {
+      return memoryStorage[key] || null;
+    }
+  }
+  function setStore(key, val) {
+    memoryStorage[key] = val;
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  // DONNEES PAR DEFAUT
+  var CATS = ["Glace","Transport","Salaire","Loyer","Électricité / Eau","Emballage","Carburant","Autre"];
+  var MOTIFS = ["Avarié / périmé","Décongélation","Déchets (écaillage, têtes)","Vol / erreur","Don / offert","Autre"];
+  var pinUnlocked = false;
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function P(id, n, pk, pc, kc, st, th) { return { id: id, name: n, priceKg: pk, priceCarton: pc, kgPerCarton: kc, stock: st, threshold: th, cost: 0 }; }
+  var defaultData = {
+    shopName: "Poissonnerie Océan Frais", shopInfo: "Abidjan - Tél: 07 00 00 00 00",
+    ownerUser: "patron", ownerPw: null, cashierUser: "caisse", cashierPw: null,
+    products: [P(1,"Thon",1800,30000,20,50,10), P(2,"Maquereau",1500,28000,20,60,10), P(3,"Dorade",2500,0,10,30,8), P(4,"Capitaine",3500,0,10,20,5), P(5,"Chinchard",1300,24000,20,40,10)],
+    sales: [], expenses: [], losses: [], suppliers: [], supplies: [], payments: [], pin: ""
+  };
+  var appData = null;
+  function loadAppData() {
+    var raw = getStore("poissonnerie_pro_v4"), old = getStore("poissonnerie_pro_v3");
+    try { appData = JSON.parse(raw || old); } catch (e) { appData = null; }
+    if (!appData) appData = clone(defaultData);
+    ["sales","expenses","losses","suppliers","supplies","payments"].forEach(function(k) { if (!appData[k]) appData[k] = []; });
+    if (appData.pin === undefined) appData.pin = "";
+    appData.products.forEach(function(p) {
+      if (!p.cat) p.cat = "poisson";
+      if (p.priceKg === undefined) { // migration depuis v3
+        var isCarton = /carton/i.test(p.name);
+        p.kgPerCarton = 20; p.cost = 0; p.threshold = 5;
+        p.name = p.name.replace(/\s*\(Kg\)/i, "");
+        if (isCarton) { p.priceCarton = p.price; p.priceKg = 0; p.stock = p.stock * 20; }
+        else { p.priceKg = p.price; p.priceCarton = 0; }
+      }
+    });
+    saveAppData();
+  }
+  var dirty = false, syncTimer = null, busy = false, lastVer = -1;
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function hashStr(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  // MOTS DE PASSE : SHA-256 salé et itéré (plus aucun mot de passe en clair)
+  var SHA_K = [], SHA_H = [];
+  (function() { var n = 2; function pr(x) { for (var i = 2; i * i <= x; i++) if (x % i === 0) return false; return true; }
+    while (SHA_K.length < 64) { if (pr(n)) { if (SHA_H.length < 8) SHA_H.push((Math.pow(n, 0.5) % 1 * 4294967296) | 0); SHA_K.push((Math.pow(n, 1 / 3) % 1 * 4294967296) | 0); } n++; } })();
+  function sha256(str) {
+    var m = unescape(encodeURIComponent(str)), l = m.length, w = [], i, j;
+    for (i = 0; i < l; i++) w[i >> 2] |= m.charCodeAt(i) << (24 - (i % 4) * 8);
+    w[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+    w[(((l + 8) >> 6) + 1) * 16 - 1] = l * 8;
+    var H = SHA_H.slice(), W = [], a, b, c, d, e, f, g, h, t1, t2, x, y;
+    for (j = 0; j < w.length; j += 16) {
+      for (i = 0; i < 64; i++) {
+        if (i < 16) W[i] = w[j + i] | 0;
+        else { x = W[i - 15]; y = W[i - 2];
+          W[i] = (W[i - 16] + (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) + W[i - 7] + (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10))) | 0; }
+      }
+      a = H[0]; b = H[1]; c = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (i = 0; i < 64; i++) {
+        t1 = (h + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + SHA_K[i] + W[i]) | 0;
+        t2 = ((((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = ""; for (i = 0; i < 8; i++) out += ("00000000" + (H[i] >>> 0).toString(16)).slice(-8);
+    return out;
+  }
+  function pwHash(salt, pw) { var h = sha256(salt + ":" + pw); for (var i = 0; i < 4000; i++) h = sha256(h + salt + pw); return h; }
+  function pwSalt() {
+    try { var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(v) { return ("0" + v.toString(16)).slice(-2); }).join(""); }
+    catch (e) { return uid() + uid(); }
+  }
+  function pwMake(pw) { var sl = pwSalt(); return { s: sl, h: pwHash(sl, pw) }; }
+  function pwCheck(pw, rec) { return !!(rec && rec.s && rec.h && pwHash(rec.s, pw) === rec.h); }
+  function chStock(p, d, w) { p.stock = r2(p.stock + d); p.upd = Date.now(); appData.ledger.push({ u: uid(), pid: p.id, d: d, ts: Date.now(), w: w }); }
+  function prepare() {
+    var d = appData; if (!d.ledger) d.ledger = []; if (!d.del) d.del = {};
+    d.products.forEach(function(p) { if (p.base === undefined) p.base = p.stock; if (!p.upd) p.upd = 1; });
+    ["expenses", "losses", "payments", "supplies", "suppliers"].forEach(function(k) {
+      var seen = {}; d[k].forEach(function(r) { if (!r.u) { var h = hashStr(JSON.stringify(r)); seen[h] = (seen[h] || 0) + 1; r.u = "L" + h + "#" + seen[h]; } });
+    });
+    if (d.ownerPass !== undefined) { if (!d.ownerPw) d.ownerPw = pwMake(String(d.ownerPass)); delete d.ownerPass; }
+    if (d.cashierPass !== undefined) { if (!d.cashierPw) d.cashierPw = pwMake(String(d.cashierPass)); delete d.cashierPass; }
+    if (!d.ownerPw) d.ownerPw = pwMake("admin123");
+    if (!d.cashierPw) d.cashierPw = pwMake("1234");
+    var sh = hashStr(JSON.stringify([d.shopName, d.shopInfo, d.ownerUser, d.ownerPw, d.cashierUser, d.cashierPw, d.pin, d.ticketMm]));
+    if (d.cfgHash !== sh) { d.cfgHash = sh; d.cfgTs = Date.now(); }
+  }
+  function saveAppData() { prepare(); setStore("poissonnerie_pro_v4", JSON.stringify(appData)); dirty = true; schedSync(); }
+
+  // GESTION LICENCE & DEMO 3 JOURS
+  function getDeviceId() {
+    var id = getStore("pp_device_id");
+    if (!id) {
+      var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      var p1 = "", p2 = "";
+      for (var i = 0; i < 4; i++) {
+        p1 += chars.charAt(Math.floor(Math.random() * chars.length));
+        p2 += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      id = "PP-" + p1 + "-" + p2;
+      setStore("pp_device_id", id);
+    }
+    return id;
+  }
+
+  // LICENCE : décidée par le serveur (Supabase). Démo locale de 3 jours tant qu'aucune boutique n'est connectée.
+  function checkLicense() {
+    var now = Math.max(Date.now(), parseInt(getStore("pp_last_seen") || "0", 10));
+    setStore("pp_last_seen", String(now));
+    var L = null; try { L = JSON.parse(getStore("pp_lic") || "null"); } catch (e) { L = null; }
+    if (L) {
+      if (L.permanent) return { valid: true, isPro: true, permanent: true, msg: "Licence Officielle Activée ✅" };
+      var left = (L.until || 0) - now;
+      if (L.status !== "expired" && left > 0) {
+        var dl = Math.ceil(left / 86400000);
+        if (L.status === "trial") return { valid: true, isPro: false, msg: "Essai : " + dl + " jour(s) restant(s)" };
+        return { valid: true, isPro: dl > 7, permanent: false, msg: "Licence active : " + dl + " jour(s) restant(s)" + (dl <= 7 ? " ⚠️" : "") };
+      }
+      return { valid: false, isPro: false, expired: true, msg: "Licence expirée" };
+    }
+    var firstRun = getStore("pp_first_run");
+    if (!firstRun) { firstRun = String(Date.now()); setStore("pp_first_run", firstRun); }
+    var remaining = 3 * 86400000 - (Date.now() - parseInt(firstRun, 10));
+    if (remaining > 0) return { valid: true, isPro: false, msg: "Mode Démo : " + Math.ceil(remaining / 3600000) + "h restantes" };
+    return { valid: false, isPro: false, msg: "Période d'essai expirée" };
+  }
+
+  function updateHint() {
+    var h = el("defaultHint"); if (!h || !appData) return;
+    var o = pwCheck("admin123", appData.ownerPw), c = pwCheck("1234", appData.cashierPw), t = [];
+    if (o) t.push("Propriétaire : <b>" + esc(appData.ownerUser) + "</b> / <b>admin123</b>");
+    if (c) t.push("Caissière : <b>" + esc(appData.cashierUser) + "</b> / <b>1234</b>");
+    h.innerHTML = t.length ? t.join("<br>") + "<br><b style='color:#dc2626'>Changez ces mots de passe dans Paramètres.</b>" : "";
+    h.classList.toggle("hidden", !t.length);
+  }
+
+  function updateLicenseUI() {
+    var lic = checkLicense();
+    var banner = el("licenseBannerLogin");
+    banner.textContent = lic.msg;
+    banner.className = lic.isPro ? "pro-badge" : "demo-badge";
+    if (!lic.valid) {
+      el("loginFormBox").classList.add("hidden");
+      el("expiredBox").classList.remove("hidden");
+      var c = syncCfg(); if (c && !el("expShop").value) el("expShop").value = c.shop || "";
+      var own = !!(SAAS.url && SAAS.key);
+      el("expUrlBox").classList.toggle("hidden", own); el("expKeyBox").classList.toggle("hidden", own);
+      el("expiredMsg").textContent = lic.expired ? "Votre licence a expiré. Communiquez votre code boutique au concepteur pour la renouveler, puis cliquez sur Vérifier." : "Votre période d'essai de 3 jours est terminée. Connectez votre boutique pour continuer.";
+    } else {
+      el("loginFormBox").classList.remove("hidden");
+      el("expiredBox").classList.add("hidden");
+      updateHint();
+    }
+    el("headerLicenseInfo").textContent = lic.msg;
+    el("paramDeviceId").textContent = getDeviceId();
+    el("paramLicenseStatus").textContent = lic.msg;
+    var cc = syncCfg(); el("paramShopCode").textContent = cc && cc.shop ? cc.shop : "(boutique non connectée)";
+  }
+
+  function applyLicense(l) {
+    if (!l) return;
+    setStore("pp_lic", JSON.stringify({ status: l.status, until: l.until == null ? null : l.until, permanent: !!l.permanent, ts: Date.now() }));
+    updateLicenseUI();
+    if (!checkLicense().valid && currentRole) el("btnLogout").click();
+  }
+
+  // VARIABLES D'ETAT
+  var currentRole = null, loginFails = 0, loginLockUntil = 0;
+  var cart = [];
+  var selectedProdForQty = null;
+  var lastWhatsappText = "";
+
+  // CONNEXION
+  el("btnDoLogin").addEventListener("click", function() {
+    var u = el("loginUser").value.trim();
+    var p = el("loginPass").value.trim();
+    el("loginError").textContent = "";
+
+    if (Date.now() < loginLockUntil) { el("loginError").textContent = "Trop d'essais. Patientez " + Math.ceil((loginLockUntil - Date.now()) / 1000) + " s."; return; }
+    if (u === appData.ownerUser && pwCheck(p, appData.ownerPw)) {
+      loginFails = 0; currentRole = "owner";
+      enterApp();
+    } else if (u === appData.cashierUser && pwCheck(p, appData.cashierPw)) {
+      loginFails = 0; currentRole = "cashier";
+      enterApp();
+    } else {
+      loginFails++;
+      if (loginFails >= 5) { loginFails = 0; loginLockUntil = Date.now() + 30000; }
+      el("loginError").textContent = "Identifiant ou mot de passe incorrect.";
+    }
+  });
+
+  function onEnterLogin(e) { if (e.key === "Enter") el("btnDoLogin").click(); }
+  el("loginUser").addEventListener("keydown", onEnterLogin);
+  el("loginPass").addEventListener("keydown", onEnterLogin);
+
+  function enterApp() {
+    el("loginScreen").classList.add("hidden");
+    el("mainApp").classList.remove("hidden");
+    var ownerEls = document.querySelectorAll(".owner-only");
+    for (var i = 0; i < ownerEls.length; i++) {
+      if (currentRole === "owner") ownerEls[i].classList.remove("hidden");
+      else ownerEls[i].classList.add("hidden");
+    }
+    switchTab("tabCaisse");
+    refreshAll();
+    try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+    var lw = lowList(); if (lw.length) toast("⚠️ Stock faible : " + lw.map(function(p) { return p.name; }).join(", "));
+  }
+
+  el("btnLogout").addEventListener("click", function() {
+    currentRole = null; pinUnlocked = false;
+    el("loginPass").value = "";
+    el("mainApp").classList.add("hidden");
+    el("loginScreen").classList.remove("hidden");
+    updateLicenseUI();
+  });
+
+  // NAVIGATION ONGLETS
+  function switchTab(tabId) {
+    if (tabId !== "tabFourn") pinUnlocked = false;
+    var tabs = document.querySelectorAll(".nav-tab");
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i].getAttribute("data-tab") === tabId) tabs[i].classList.add("active");
+      else tabs[i].classList.remove("active");
+    }
+    var panels = document.querySelectorAll(".tab-panel");
+    for (var j = 0; j < panels.length; j++) {
+      if (panels[j].id === tabId) panels[j].classList.remove("hidden");
+      else panels[j].classList.add("hidden");
+    }
+    refreshAll();
+  }
+
+  var navButtons = document.querySelectorAll(".nav-tab");
+  for (var i = 0; i < navButtons.length; i++) {
+    navButtons[i].addEventListener("click", function() {
+      switchTab(this.getAttribute("data-tab"));
+    });
+  }
+
+  // RAFRAICHISSEMENT DE L'INTERFACE
+  function formatMoney(n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " F";
+  }
+
+  function sum(a, f) { var t = 0; a.forEach(function(x) { t += f(x); }); return t; }
+  function fmtQ(n) { return (Math.round(n * 100) / 100).toString().replace(".", ","); }
+  function r2(n) { return Math.round(n * 100) / 100; }
+  function parseFr(s) { var a = String(s).split("/"); return new Date(+a[2], +a[1] - 1, +a[0]); }
+  function inPeriod(s, per) {
+    if (per === "all") return true;
+    var d = parseFr(s), n = new Date();
+    return per === "day" ? d.toDateString() === n.toDateString() : (d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear());
+  }
+  function prodById(id) { for (var i = 0; i < appData.products.length; i++) if (appData.products[i].id === id) return appData.products[i]; return null; }
+  function supById(id) { for (var i = 0; i < appData.suppliers.length; i++) if (appData.suppliers[i].id === id) return appData.suppliers[i]; return null; }
+  function lineTotal(it) { return it.total !== undefined ? it.total : it.price * it.qty; }
+  function totalExp() { return sum(appData.expenses, function(e) { return e.amount; }); }
+  function totalPay() { return sum(appData.payments, function(p) { return p.amount; }); }
+  function totalOut() { return totalExp() + totalPay(); }
+  function hashPin(s) { var h = 5381, t = "PP" + s; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); }
+  function fillSel(id, arr, vf, tf) {
+    var s = el(id), old = s.value; s.innerHTML = "";
+    arr.forEach(function(x) { var o = document.createElement("option"); o.value = vf(x); o.textContent = tf(x); s.appendChild(o); });
+    if (old) s.value = old;
+  }
+  function today() { return new Date().toLocaleDateString("fr-FR"); }
+
+  // ALERTES STOCK
+  var toastTimer = null;
+  function toast(msg) {
+    var t = el("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.remove("hidden");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function() { t.classList.add("hidden"); }, 7000);
+  }
+  function lowList() { return appData.products.filter(function(p) { return p.stock <= (p.threshold || 0); }); }
+  function notifyLow(p) {
+    var msg = p.stock <= 0 ? "⛔ " + p.name + " : ÉPUISÉ" : "⚠️ " + p.name + " : il reste " + fmtQ(p.stock) + " kg (seuil " + fmtQ(p.threshold) + " kg)";
+    toast(msg);
+    try { if ("Notification" in window && Notification.permission === "granted") new Notification("Stock faible - " + appData.shopName, { body: msg }); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([250, 100, 250]); } catch (e) {}
+  }
+  function checkAlerts() {
+    appData.products.forEach(function(p) {
+      if (p.stock <= (p.threshold || 0)) { if (!p.alerted) { p.alerted = true; notifyLow(p); } }
+      else p.alerted = false;
+    });
+    saveAppData();
+  }
+  function renderAlerts() {
+    var l = lowList(), bar = el("alertBar");
+    el("navStock").textContent = "Stock" + (l.length ? " ⚠️" + l.length : "");
+    if (!l.length) { bar.classList.add("hidden"); return; }
+    bar.classList.remove("hidden");
+    bar.innerHTML = "⚠️ Stock faible : " + l.map(function(p) { return esc(p.name) + " (" + (p.stock <= 0 ? "ÉPUISÉ" : fmtQ(p.stock) + " kg") + ")"; }).join(" · ");
+  }
+  el("alertBar").addEventListener("click", function() { switchTab("tabStock"); });
+
+  var PCATS = [{ k: "poisson", l: "Poissons" }, { k: "viande", l: "Viandes" }, { k: "fruits", l: "Fruits de mer" }, { k: "autre", l: "Autres" }];
+  var catFilter = "all";
+  function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function pcat(p) { return p.cat || "poisson"; }
+  function matchProd(p, q) { return (catFilter === "all" || pcat(p) === catFilter) && (!q || norm(p.name).indexOf(norm(q)) > -1); }
+  function dateOk(d, f, t) {
+    var x = parseFr(d), a = el(f).value, b = el(t).value;
+    if (a && x < new Date(a + "T00:00:00")) return false;
+    if (b && x > new Date(b + "T23:59:59")) return false;
+    return true;
+  }
+  function renderCatBars() {
+    var bars = document.querySelectorAll("[data-chips]"), opts = [{ k: "all", l: "Tous" }].concat(PCATS);
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].innerHTML = "";
+      opts.forEach(function(o) {
+        var n = appData.products.filter(function(p) { return o.k === "all" || pcat(p) === o.k; }).length;
+        var b = document.createElement("button"); b.type = "button"; b.className = (catFilter === o.k ? "on " : "") + "k-" + o.k;
+        b.textContent = o.l + " (" + n + ")";
+        b.addEventListener("click", function() { catFilter = o.k; renderCatBars(); renderCaisseProducts(); renderStockTable(); });
+        this.appendChild(b);
+      }, bars[i]);
+    }
+  }
+  el("searchCaisse").addEventListener("input", function() { renderCaisseProducts(); });
+  el("searchStock").addEventListener("input", function() { renderStockTable(); });
+
+  function refreshAll() {
+    el("headerShopName").textContent = appData.shopName;
+    if (!el("expCat").options.length) {
+      fillSel("expCat", CATS, function(x) { return x; }, function(x) { return x; });
+      fillSel("lossMotif", MOTIFS, function(x) { return x; }, function(x) { return x; });
+    }
+    renderAlerts(); renderCatBars(); renderCaisseProducts(); renderCart(); renderStats(); renderSalesHistory(); renderLosses();
+    renderStockTable(); renderExpenses(); renderFourn(); renderBilanSummary(); fillParams();
+  }
+
+  function renderStats() {
+    var td = today(), v = 0, e = 0, c = 0;
+    appData.sales.forEach(function(s) { if (s.dateShort === td) { v += s.total; e += s.paid; } c += s.total - s.paid; });
+    el("statVentesJour").textContent = formatMoney(v);
+    el("statEncaisseJour").textContent = formatMoney(e);
+    el("statCreditsTotal").textContent = formatMoney(c);
+  }
+
+  function renderCaisseProducts() {
+    var g = el("caisseProdGrid"); g.innerHTML = "";
+    var qc = el("searchCaisse").value, shown = 0;
+    appData.products.forEach(function(p) {
+      if (!matchProd(p, qc)) return; shown++;
+      var b = document.createElement("button"); b.type = "button"; b.className = "tile c-" + pcat(p);
+      var low = p.stock <= (p.threshold || 0);
+      if (p.img) b.style.backgroundImage = "linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.82)), url(" + p.img + ")";
+      b.innerHTML = '<div class="t-name">' + esc(p.name) + '</div><div class="t-sub"><span>' + (p.priceKg ? formatMoney(p.priceKg) + '/kg' : 'Carton ' + formatMoney(p.priceCarton)) + '</span><span class="' + (low ? 't-low' : '') + '">' + (p.stock <= 0 ? 'Épuisé' : fmtQ(p.stock) + ' kg') + '</span></div>' + (p.priceKg && p.priceCarton ? '<div class="t-car">Carton ' + formatMoney(p.priceCarton) + '</div>' : '');
+      b.addEventListener("click", function() { openQty(p); });
+      g.appendChild(b);
+    });
+    if (!shown) g.innerHTML = '<p class="muted">Aucun produit trouvé.</p>';
+  }
+
+  // ARTICLE : kg / carton + remise
+  function openQty(p) {
+    selectedProdForQty = p;
+    var m = el("qtyMode"); m.innerHTML = "";
+    if (p.priceKg) m.innerHTML += '<option value="kg">Au détail (kg) — ' + formatMoney(p.priceKg) + '/kg</option>';
+    if (p.priceCarton) m.innerHTML += '<option value="carton">Carton (' + fmtQ(p.kgPerCarton) + ' kg) — ' + formatMoney(p.priceCarton) + '</option>';
+    if (!m.innerHTML) { alert("Aucun prix défini pour " + p.name + ". Le patron doit le renseigner dans STOCK."); return; }
+    el("qtyModalTitle").textContent = p.name + " — stock " + fmtQ(p.stock) + " kg";
+    el("qtyModalInput").value = "1"; el("qtyDisc").value = ""; el("qtyDiscType").value = "pct";
+    calcQty(); el("qtyModal").classList.remove("hidden");
+  }
+  function calcQty() {
+    var p = selectedProdForQty; if (!p) return null;
+    var mode = el("qtyMode").value, q = parseFloat(el("qtyModalInput").value) || 0;
+    var unit = mode === "carton" ? p.priceCarton : p.priceKg, gross = unit * q;
+    var dv = parseFloat(el("qtyDisc").value) || 0;
+    var disc = el("qtyDiscType").value === "pct" ? gross * Math.min(dv, 100) / 100 : Math.min(dv, gross);
+    disc = Math.round(disc);
+    var total = Math.round(gross - disc), kg = q * (mode === "carton" ? p.kgPerCarton : 1);
+    el("qtyCalc").innerHTML = 'Sous-total : ' + formatMoney(gross) + (disc ? ' — remise ' + formatMoney(disc) : '') + '<br><b style="font-size:17px;">À payer : ' + formatMoney(total) + '</b> <span class="muted">(' + fmtQ(kg) + ' kg)</span>';
+    return { mode: mode, q: q, unit: unit, disc: disc, total: total, kg: kg };
+  }
+  ["qtyMode", "qtyModalInput", "qtyDisc", "qtyDiscType"].forEach(function(id) { el(id).addEventListener("input", calcQty); el(id).addEventListener("change", calcQty); });
+  el("btnCancelQty").addEventListener("click", function() { el("qtyModal").classList.add("hidden"); });
+  el("btnConfirmQty").addEventListener("click", function() {
+    var c = calcQty(), p = selectedProdForQty;
+    if (!c || c.q <= 0) return;
+    var already = cartKgOf(p.id);
+    if (c.kg + already > p.stock + 1e-9) { alert("Stock insuffisant : il reste " + fmtQ(p.stock - already) + " kg de " + p.name + "."); return; }
+    cart.push({ id: p.id, name: p.name, mode: c.mode, qty: c.q, unit: c.unit, disc: c.disc, kg: c.kg, total: c.total, cost: p.cost || 0 });
+    el("qtyModal").classList.add("hidden"); renderCart();
+  });
+
+  function cartKgOf(id) {
+    var t = 0;
+    cart.forEach(function(i) { if (i.parts) i.parts.forEach(function(x) { if (x.id === id) t += x.kg; }); else if (i.id === id) t += i.kg; });
+    return t;
+  }
+  function itemLabel(it) { return fmtQ(it.qty) + (it.mode === "carton" ? " carton(s) " : " kg ") + it.name; }
+  function renderCart() {
+    var box = el("cartItemsList"), total = 0, disc = 0, html = "";
+    cart.forEach(function(it, i) {
+      total += it.total; disc += it.disc || 0;
+      html += '<div class="tk-line"><div class="tk-name"><b>' + esc(itemLabel(it)) + '</b>' + (it.disc ? '<small>remise -' + formatMoney(it.disc) + '</small>' : '') + '</div><div class="tk-amt">' + formatMoney(it.total) + '</div><button type="button" class="tk-rm btn-rm-item" data-idx="' + i + '" aria-label="Retirer">✕</button></div>';
+    });
+    box.innerHTML = html || '<div class="tk-empty">Ticket vide — touchez un article</div>';
+    var rm = box.querySelectorAll(".btn-rm-item");
+    for (var r = 0; r < rm.length; r++) rm[r].addEventListener("click", function() { cart.splice(parseInt(this.getAttribute("data-idx"), 10), 1); renderCart(); });
+    var n = cart.length, lbl = n + " article" + (n > 1 ? "s" : "");
+    el("cartTotalDisplay").textContent = formatMoney(total); el("posCount").textContent = n; el("posDisc").textContent = formatMoney(disc);
+    el("posCount2").textContent = lbl; el("posBarCount").textContent = lbl;
+  }
+  el("tilePay").addEventListener("click", function() { el("payBox").classList.toggle("hidden"); });
+  el("tileNewProd").addEventListener("click", function() { openProdModal(null); });
+  // Bascule de l'affichage : auto -> côte à côte -> empilé
+  var LAY = ["auto", "split", "stack"], LAYN = { auto: "Vue auto", split: "Côte à côte", stack: "Empilée" };
+  var layMode = getStore("pp_layout"); if (LAY.indexOf(layMode) < 0) layMode = "auto";
+  function applyLayout() { document.body.classList.remove("lay-split", "lay-stack"); if (layMode !== "auto") document.body.classList.add("lay-" + layMode); el("btnLayout").textContent = LAYN[layMode]; }
+  applyLayout();
+  el("btnLayout").addEventListener("click", function() { layMode = LAY[(LAY.indexOf(layMode) + 1) % 3]; setStore("pp_layout", layMode); applyLayout(); });
+  el("btnClearCart").addEventListener("click", function() { cart = []; renderCart(); });
+
+  // VALIDATION VENTE
+  el("btnValidateSale").addEventListener("click", function() {
+    if (!cart.length) { alert("Le panier est vide."); return; }
+    var total = sum(cart, function(i) { return i.total; }), disc = sum(cart, function(i) { return i.disc; });
+    var paidRaw = el("saleAmountPaid").value.trim();
+    var paid = paidRaw === "" ? total : parseFloat(paidRaw);
+    if (isNaN(paid) || paid < 0) paid = 0; if (paid > total) paid = total;
+    var client = el("saleClientName").value.trim() || "Client Comptoir", phone = el("saleClientPhone").value.trim();
+    if (paid < total && client === "Client Comptoir") { alert("Veuillez entrer le nom du client pour une vente à crédit."); return; }
+    cart.forEach(function(it) { (it.parts || [{ id: it.id, kg: it.kg }]).forEach(function(x) { var p = prodById(x.id); if (p) chStock(p, -x.kg, "vente"); }); });
+    var now = new Date();
+    var sale = { ts: Date.now(), id: "FAC-" + Math.floor(100000 + Math.random() * 900000), dateFull: now.toLocaleString("fr-FR"), dateShort: now.toLocaleDateString("fr-FR"), client: client, phone: phone, items: clone(cart), total: total, discount: disc, paid: paid };
+    appData.sales.unshift(sale);
+    cart = []; el("saleClientName").value = ""; el("saleClientPhone").value = ""; el("saleAmountPaid").value = "";
+    checkAlerts(); refreshAll(); showReceipt(sale);
+  });
+
+  var docType = "a4", lastSale = null;
+  function openDoc(type) {
+    docType = type;
+    el("ticketWidthBox").classList.toggle("hidden", type !== "ticket");
+    el("btnPrintDoc").textContent = type === "ticket" ? "Imprimer Bluetooth" : "Imprimer Bluetooth";
+    el("printArea").style.maxWidth = type === "ticket" ? (appData.ticketMm === 58 ? "230px" : "300px") : "";
+    el("printArea").style.margin = type === "ticket" ? "0 auto 15px" : "";
+    el("docModal").classList.remove("hidden");
+  }
+  function receiptText(sale) {
+    var n = appData.ticketMm === 58 ? 28 : 38, eq = new Array(n + 1).join("="), mi = new Array(n + 1).join("-");
+    var reste = sale.total - sale.paid;
+    var L = eq + "\n" + appData.shopName.toUpperCase() + "\n" + appData.shopInfo + "\n" + eq + "\n";
+    L += "Facture : " + sale.id + "\nDate    : " + sale.dateFull + "\nClient  : " + sale.client + (sale.phone ? " (" + sale.phone + ")" : "") + "\n" + mi + "\n";
+    sale.items.forEach(function(it) {
+      L += (it.mode ? itemLabel(it) : it.qty + " x " + it.name) + "\n   " + formatMoney(lineTotal(it)) + "\n";
+      if (it.disc) L += "   (remise -" + formatMoney(it.disc) + ")\n";
+    });
+    L += mi + "\nTOTAL   : " + formatMoney(sale.total) + "\n";
+    if (sale.discount) L += "Remises : " + formatMoney(sale.discount) + "\n";
+    L += "PAYÉ    : " + formatMoney(sale.paid) + "\n";
+    if (reste > 0) L += "RESTE À PAYER : " + formatMoney(reste) + "\n";
+    return L + eq + "\nMerci pour votre confiance !";
+  }
+  function receiptHtml(sale) {
+    var reste = sale.total - sale.paid, h = '<div class="rc' + (appData.ticketMm === 58 ? ' rc58' : '') + '">';
+    h += '<div class="rc-h">' + esc(appData.shopName) + '</div><div class="rc-s">' + esc(appData.shopInfo) + '</div>';
+    h += '<div class="rc-meta">Facture : <b>' + esc(sale.id) + '</b><br>' + esc(sale.dateFull) + '<br>Client : <b>' + esc(sale.client) + '</b>' + (sale.phone ? ' (' + esc(sale.phone) + ')' : '') + '</div>';
+    sale.items.forEach(function(it) {
+      var q = it.mode ? fmtQ(it.qty) + (it.mode === "carton" ? (it.qty > 1 ? " cartons" : " carton") : " kg") : it.qty + " x";
+      h += '<div class="rc-item"><span class="rc-qn">' + esc(q) + ' ' + esc(String(it.name).toUpperCase()) + '</span><span class="rc-p">' + formatMoney(lineTotal(it)) + '</span>';
+      if (it.mode === "carton" && it.kg) h += '<span class="rc-sub">soit ' + fmtQ(it.kg) + ' kg</span>';
+      if (it.disc) h += '<span class="rc-sub">remise -' + formatMoney(it.disc) + '</span>';
+      h += '</div>';
+    });
+    h += '<div class="rc-tot"><span>TOTAL</span><b>' + formatMoney(sale.total) + '</b></div>';
+    h += '<div class="rc-pay"><span>Payé</span><b>' + formatMoney(sale.paid) + '</b></div>';
+    if (reste > 0) h += '<div class="rc-pay rc-rest"><span>RESTE À PAYER</span><b>' + formatMoney(reste) + '</b></div>';
+    return h + '<div class="rc-f">Merci pour votre confiance !</div></div>';
+  }
+  function showReceipt(sale) {
+    lastSale = sale; lastWhatsappText = receiptText(sale);
+    el("printArea").innerHTML = receiptHtml(sale);
+    el("ticketMm").value = String(appData.ticketMm || 80);
+    openDoc("ticket");
+  }
+  el("ticketMm").addEventListener("change", function() { appData.ticketMm = parseInt(this.value, 10); saveAppData(); if (lastSale) showReceipt(lastSale); });
+
+  // HISTORIQUE VENTES & CREDITS
+  ["filterCreditsOnly", "searchSales", "salesFrom", "salesTo"].forEach(function(id) { el(id).addEventListener("input", renderSalesHistory); el(id).addEventListener("change", renderSalesHistory); });
+  var dl = document.createElement("datalist"); dl.id = "clientList"; document.body.appendChild(dl);
+  el("saleClientName").setAttribute("list", "clientList");
+  el("saleClientName").addEventListener("change", function() {
+    var n = norm(this.value.trim());
+    for (var i = 0; i < appData.sales.length; i++) if (norm(appData.sales[i].client) === n && appData.sales[i].phone) { el("saleClientPhone").value = appData.sales[i].phone; break; }
+  });
+  function renderSalesHistory() {
+    var seen = {}, names = ""; appData.sales.forEach(function(s) { if (s.client !== "Client Comptoir" && !seen[s.client]) { seen[s.client] = 1; names += '<option value="' + esc(s.client) + '">'; } });
+    dl.innerHTML = names;
+    var tb = el("salesHistoryBody"); tb.innerHTML = "";
+    var only = el("filterCreditsOnly").checked, q = norm(el("searchSales").value), n = 0, tot = 0, rest = 0;
+    appData.sales.forEach(function(s) {
+      var reste = s.total - s.paid; if (only && reste <= 0) return;
+      if (q && norm(s.client + " " + (s.phone || "") + " " + s.id).indexOf(q) < 0) return;
+      if (!dateOk(s.dateShort, "salesFrom", "salesTo")) return;
+      n++; tot += s.total; rest += reste;
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td>' + s.dateShort + '</td><td><b>' + esc(s.client) + '</b>' + (s.phone ? '<br><small>' + esc(s.phone) + '</small>' : '') + '</td><td>' + formatMoney(s.total) + '</td><td style="color:' + (reste > 0 ? '#dc2626' : '#16a34a') + '; font-weight:700;">' + formatMoney(reste) + '</td><td><button type="button" class="btn btn-dark btn-sm b-v">Reçu</button>' + (reste > 0 ? ' <button type="button" class="btn btn-success btn-sm b-p">Solder</button>' : '') + '</td>';
+      tr.querySelector(".b-v").addEventListener("click", function() { showReceipt(s); });
+      var pb = tr.querySelector(".b-p");
+      if (pb) pb.addEventListener("click", function() {
+        var v = parseFloat(prompt("Reste à payer : " + reste + " FCFA.\nCombien le client verse-t-il maintenant ?", reste));
+        if (v && v > 0) { s.paid = Math.min(s.total, s.paid + v); saveAppData(); refreshAll(); }
+      });
+      tb.appendChild(tr);
+    });
+    if (!n) tb.innerHTML = '<tr><td colspan="5" class="muted">Aucune vente trouvée</td></tr>';
+    el("salesFilterInfo").textContent = n + " vente(s) — total " + formatMoney(tot) + " — reste dû " + formatMoney(rest);
+  }
+
+  // PERTES
+  el("btnAddLoss").addEventListener("click", function() {
+    var p = prodById(parseInt(el("lossProd").value, 10)), q = parseFloat(el("lossQty").value);
+    if (!p || !q || q <= 0) { alert("Choisissez un poisson et une quantité (kg)."); return; }
+    if (q > p.stock) { alert("La perte dépasse le stock (" + fmtQ(p.stock) + " kg)."); return; }
+    var motif = el("lossMotif").value, note = el("lossNote").value.trim();
+    appData.losses.unshift({ u: uid(), ts: Date.now(), date: today(), id: p.id, name: p.name, kg: q, motif: motif, note: note, cost: p.cost || 0 });
+    chStock(p, -q, "perte");
+    el("lossQty").value = ""; el("lossNote").value = "";
+    checkAlerts(); refreshAll();
+  });
+  function renderLosses() {
+    fillSel("lossProd", appData.products, function(p) { return p.id; }, function(p) { return p.name + " (stock " + fmtQ(p.stock) + " kg)"; });
+    var by = {}, tot = 0;
+    appData.losses.forEach(function(l) { if (inPeriod(l.date, "month")) { by[l.motif] = (by[l.motif] || 0) + l.kg; tot += l.kg; } });
+    var h = '<b>Pertes du mois : ' + fmtQ(tot) + ' kg</b>';
+    Object.keys(by).sort(function(a, b) { return by[b] - by[a]; }).forEach(function(m) {
+      h += '<div style="margin-top:6px; font-size:13px;">' + esc(m) + ' — <b>' + fmtQ(by[m]) + ' kg</b> (' + Math.round(by[m] / tot * 100) + '%)<div class="bar"><div style="width:' + Math.round(by[m] / tot * 100) + '%"></div></div></div>';
+    });
+    el("lossSummary").innerHTML = h;
+    el("lossList").innerHTML = appData.losses.slice(0, 15).map(function(l) {
+      return '<tr><td>' + l.date + '</td><td>' + esc(l.name) + '</td><td><b>' + fmtQ(l.kg) + '</b></td><td>' + esc(l.motif) + (l.note ? '<br><small>' + esc(l.note) + '</small>' : '') + '</td></tr>';
+    }).join("") || '<tr><td colspan="4" class="muted">Aucune perte enregistrée</td></tr>';
+  }
+
+  // STOCK & PRODUITS
+  var pmImg = "";
+  function showPmPreview() { var pv = el("pmPreview"); pv.className = "pimg c-" + (el("pmCat").value || "poisson"); pv.style.backgroundImage = pmImg ? "url(" + pmImg + ")" : ""; }
+  el("pmCat").addEventListener("change", showPmPreview);
+  el("pmPhoto").addEventListener("change", function() {
+    var f = this.files && this.files[0]; if (!f) return; this.value = "";
+    var r = new FileReader();
+    r.onload = function() {
+      var im = new Image();
+      im.onload = function() {
+        var k = Math.min(1, 360 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        pmImg = c.toDataURL("image/jpeg", 0.72); showPmPreview();
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(f);
+  });
+  el("pmPhotoDel").addEventListener("click", function() { pmImg = ""; showPmPreview(); });
+  var editingProd = null;
+  function openProdModal(p) {
+    editingProd = p;
+    el("prodModalTitle").textContent = p ? "Modifier " + p.name : "Nouveau produit";
+    el("pmName").value = p ? p.name : ""; el("pmCat").value = p ? pcat(p) : (catFilter === "all" ? "poisson" : catFilter); el("pmPk").value = p && p.priceKg ? p.priceKg : ""; el("pmPc").value = p && p.priceCarton ? p.priceCarton : "";
+    el("pmKc").value = p ? p.kgPerCarton : 20; el("pmTh").value = p ? p.threshold : 5; el("pmCost").value = p && p.cost ? p.cost : "";
+    el("pmStockBox").classList.toggle("hidden", !!p); el("pmStock").value = "";
+    pmImg = p && p.img ? p.img : ""; showPmPreview(); el("btnDelProd").classList.toggle("hidden", !p);
+    el("prodModal").classList.remove("hidden");
+  }
+  el("btnNewProd").addEventListener("click", function() { openProdModal(null); });
+  el("btnCancelProd").addEventListener("click", function() { el("prodModal").classList.add("hidden"); });
+  el("btnDelProd").addEventListener("click", function() {
+    var p = editingProd; if (!p) return;
+    if (!confirm("Retirer « " + p.name + " » du catalogue ?\nL'historique des ventes est conservé." + (p.stock > 0 ? "\n\nAttention : il reste " + fmtQ(p.stock) + " kg en stock. Enregistrez-les en perte avant si nécessaire." : ""))) return;
+    appData.del["p:" + p.id] = Date.now(); appData.products.splice(appData.products.indexOf(p), 1);
+    cart = cart.filter(function(i) { return i.id !== p.id; });
+    el("prodModal").classList.add("hidden"); saveAppData(); refreshAll();
+  });
+  el("btnSaveProd").addEventListener("click", function() {
+    var name = el("pmName").value.trim(), pk = parseFloat(el("pmPk").value) || 0, pc = parseFloat(el("pmPc").value) || 0, kc = parseFloat(el("pmKc").value) || 20;
+    if (!name || (pk <= 0 && pc <= 0)) { alert("Entrez un nom et au moins un prix (détail ou carton)."); return; }
+    var d = { cat: el("pmCat").value, img: pmImg, name: name, priceKg: pk, priceCarton: pc, kgPerCarton: kc, threshold: parseFloat(el("pmTh").value) || 0, cost: parseFloat(el("pmCost").value) || 0 };
+    if (editingProd) { for (var k in d) editingProd[k] = d[k]; editingProd.upd = Date.now(); }
+    else { d.id = Date.now(); d.upd = Date.now(); d.stock = d.base = parseFloat(el("pmStock").value) || 0; appData.products.push(d); }
+    el("prodModal").classList.add("hidden"); checkAlerts(); refreshAll();
+  });
+  function pricePerKg(p) { return p.priceKg || (p.priceCarton && p.kgPerCarton ? p.priceCarton / p.kgPerCarton : 0); }
+  function renderStockTable() {
+    var tb = el("stockTableBody"), qs = el("searchStock").value, own = currentRole === "owner";
+    tb.innerHTML = ""; el("thVal").classList.toggle("hidden", !own);
+    // synthèse par genre
+    var box = el("stockSummary"), cards = "", totKg = 0, totVal = 0;
+    PCATS.forEach(function(c) {
+      var L = appData.products.filter(function(p) { return pcat(p) === c.k; });
+      if (!L.length) return;
+      var kg = sum(L, function(p) { return p.stock; }), val = sum(L, function(p) { return p.stock * pricePerKg(p); }), low = L.filter(function(p) { return p.stock <= (p.threshold || 0); }).length;
+      totKg += kg; totVal += val;
+      cards += '<div class="sc c-' + c.k + (catFilter === c.k ? ' on' : '') + '" data-k="' + c.k + '"><div class="sc-n">' + c.l + '</div><div class="sc-q">' + fmtQ(kg) + ' kg</div><small>' + L.length + ' produit(s)</small>' +
+        (own ? '<small>Valeur : <b>' + formatMoney(val) + '</b></small>' : '') + (low ? '<small style="color:#c2412a; font-weight:700;">' + low + ' en stock bas</small>' : '') + '</div>';
+    });
+    cards = '<div class="sc tot" data-k="all"><div class="sc-n">Stock total</div><div class="sc-q">' + fmtQ(totKg) + ' kg</div><small>' + appData.products.length + ' produit(s)</small>' + (own ? '<small>Valeur : <b>' + formatMoney(totVal) + '</b></small>' : '') + '</div>' + cards;
+    box.innerHTML = cards;
+    var cs = box.querySelectorAll(".sc");
+    for (var i = 0; i < cs.length; i++) cs[i].addEventListener("click", function() {
+      var k = this.getAttribute("data-k"); catFilter = (k === "all" || catFilter === k) ? "all" : k;
+      renderCatBars(); renderCaisseProducts(); renderStockTable();
+    });
+    // tableau groupé par genre
+    PCATS.forEach(function(c) {
+      var L = appData.products.filter(function(p) { return pcat(p) === c.k && matchProd(p, qs); });
+      if (!L.length) return;
+      if (catFilter === "all") {
+        var g = document.createElement("tr"); g.className = "grp c-" + c.k;
+        g.innerHTML = '<td colspan="' + (own ? 6 : 5) + '"><b>' + c.l + '</b> — ' + L.length + ' produit(s) · <span class="qty">' + fmtQ(sum(L, function(p) { return p.stock; })) + ' kg</span>' + (own ? ' · valeur <b class="valb">' + formatMoney(sum(L, function(p) { return p.stock * pricePerKg(p); })) + '</b>' : '') + '</td>';
+        tb.appendChild(g);
+      }
+      L.forEach(function(p) {
+        var low = p.stock <= (p.threshold || 0), tr = document.createElement("tr");
+        tr.innerHTML = '<td>' + (p.img ? '<img src="' + p.img + '" class="thumb">' : '') + '<b>' + esc(p.name) + '</b></td>' +
+          '<td><span class="qty">' + fmtQ(p.stock) + ' kg</span>' + (p.priceCarton && p.kgPerCarton ? '<br><small>≈ ' + fmtQ(p.stock / p.kgPerCarton) + ' cartons</small>' : '') + (low ? '<br><span class="lowtag">' + (p.stock <= 0 ? 'ÉPUISÉ' : 'Stock bas') + '</span>' : '') + '</td>' +
+          '<td>' + fmtQ(p.threshold || 0) + ' kg</td><td><small>' + (p.priceKg ? formatMoney(p.priceKg) + '/kg' : '-') + '<br>' + (p.priceCarton ? formatMoney(p.priceCarton) + '/carton' : '-') + '</small></td>' +
+          (own ? '<td><b class="valb">' + formatMoney(p.stock * pricePerKg(p)) + '</b></td>' : '') +
+          '<td><button type="button" class="btn btn-primary btn-sm b-add">+ kg</button>' + (own ? ' <button type="button" class="btn btn-dark btn-sm b-ed">Modifier</button>' : '') + '</td>';
+        tr.querySelector(".b-add").addEventListener("click", function() {
+          var n = parseFloat(prompt("Quantité reçue (kg) pour " + p.name + " :\n(pour un achat fournisseur avec prix, utilisez la rubrique FOURNISSEURS)", "10"));
+          if (n && n > 0) { chStock(p, n, "ajout"); checkAlerts(); refreshAll(); }
+        });
+        var ed = tr.querySelector(".b-ed"); if (ed) ed.addEventListener("click", function() { openProdModal(p); });
+        tb.appendChild(tr);
+      });
+    });
+    if (!tb.children.length) tb.innerHTML = '<tr><td colspan="6" class="muted">Aucun produit trouvé.</td></tr>';
+  }
+
+  // ETAT DU STOCK : impression / PDF / Excel
+  function stockReportHtml() {
+    var own = currentRole === "owner", totKg = 0, totVal = 0, sumRows = "", detRows = "", n = own ? 7 : 6;
+    PCATS.forEach(function(c) {
