@@ -739,6 +739,15 @@
         <div class="row"><button type="button" id="btnExport" class="btn btn-dark">Exporter (fichier)</button><label class="btn btn-dark" for="fileImport" style="margin:0;">Importer un fichier</label><input type="file" id="fileImport" accept=".json,application/json" hidden></div>
       </div>
       <div class="section">
+        <h3>Ventes de test</h3>
+        <p class="muted" style="margin:0 0 8px;">Efface les ventes faites pendant vos essais pour démarrer la vraie boutique proprement. Une sauvegarde est téléchargée automatiquement avant la suppression.</p>
+        <label>Supprimer les ventes jusqu'au (inclus)</label>
+        <input type="date" id="clrDate" class="fld">
+        <label style="display:flex; gap:8px; align-items:center; margin:4px 0 8px;"><input type="checkbox" id="clrStock" checked style="width:auto; margin:0;"> Remettre en stock les quantités vendues</label>
+        <div id="clrInfo" class="muted" style="margin-bottom:8px;"></div>
+        <button type="button" id="btnClearTest" class="btn btn-danger">Vider les ventes de test</button>
+      </div>
+      <div class="section">
         <h3>Sauvegarde du soir</h3>
         <p class="muted" style="margin:0 0 8px;">Chaque soir à l'heure choisie, l'application garde une copie sur cet appareil (14 jours) et vous propose de l'envoyer. Le fichier se réimporte avec « Importer un fichier ».</p>
         <input type="email" id="bkEmail" class="fld" placeholder="E-mail de destination">
@@ -811,7 +820,7 @@
     <div class="row"><input type="number" id="pmKc" class="fld" placeholder="Kg par carton"><input type="number" id="pmTh" class="fld" placeholder="Seuil d'alerte (kg)"></div>
     <div class="photo-pick"><div id="pmPreview" class="pimg"></div><div><label class="btn btn-dark btn-sm" for="pmPhoto" style="margin:0 6px 0 0;">Ajouter une photo</label><input type="file" id="pmPhoto" accept="image/*" hidden><button type="button" id="pmPhotoDel" class="btn btn-dark btn-sm">Retirer</button></div></div>
     <input type="number" id="pmCost" class="fld" placeholder="Prix d'achat moyen /kg (optionnel, confidentiel)">
-    <div id="pmStockBox"><input type="number" id="pmStock" class="fld" placeholder="Stock initial (kg)"></div>
+    <div id="pmStockBox"><div class="row"><input type="number" id="pmStock" class="fld" placeholder="Stock initial" inputmode="decimal"><select id="pmStockUnit" class="fld"><option value="ctn">Cartons</option><option value="kg">Kg</option></select></div><div id="pmStockHint" class="muted" style="margin:-4px 0 10px;"></div></div>
     <button type="button" id="btnDelProd" class="btn btn-danger btn-sm hidden" style="margin-bottom:10px;">Retirer ce produit du catalogue</button>
     <div style="display:flex; gap:10px;"><button type="button" id="btnCancelProd" class="btn btn-dark">Annuler</button><button type="button" id="btnSaveProd" class="btn btn-success">Enregistrer</button></div>
   </div>
@@ -1114,7 +1123,32 @@ window.addEventListener("error", function(e) {
   }
 
   // VARIABLES D'ETAT
-  var currentRole = null, loginFails = 0, loginLockUntil = 0, currentCashier = "";
+  var currentRole = null, currentCashier = "";
+  // Blocage après plusieurs erreurs (conservé même si l'appli est fermée/rechargée)
+  var LOCK_STEPS = [30, 60, 300, 900, 1800]; // secondes : 30 s, 1 min, 5 min, 15 min, 30 min
+  function lockGet(k) { var o; try { o = JSON.parse(getStore("pp_lock_" + k) || "null"); } catch (e) { o = null; } return o || { f: 0, lvl: 0, until: 0, t: 0 }; }
+  function lockSet(k, o) { setStore("pp_lock_" + k, JSON.stringify(o)); }
+  function lockLeft(k) { return Math.max(0, Math.ceil((lockGet(k).until - Date.now()) / 1000)); }
+  function lockFail(k, max) {
+    var o = lockGet(k), now = Date.now();
+    if (now - o.t > 86400000) { o.f = 0; o.lvl = 0; }
+    o.f++; o.t = now;
+    if (o.f >= max) { o.f = 0; o.until = now + LOCK_STEPS[Math.min(o.lvl, LOCK_STEPS.length - 1)] * 1000; o.lvl++; }
+    lockSet(k, o); return { locked: o.until > now, left: max - o.f };
+  }
+  function lockClear(k) { lockSet(k, { f: 0, lvl: 0, until: 0, t: 0 }); }
+  function lockText(sec) { return sec >= 60 ? Math.ceil(sec / 60) + " min" : sec + " s"; }
+  var LOGIN_MAX = 5, PIN_MAX = 5, loginTimer = null;
+  function loginTick() {
+    var left = lockLeft("login"), b = el("btnDoLogin"), er = el("loginError");
+    if (left > 0) {
+      b.disabled = true; er.textContent = "Trop d'essais. Connexion bloquée encore " + lockText(left) + ".";
+      if (!loginTimer) loginTimer = setInterval(loginTick, 1000);
+    } else {
+      if (loginTimer) { clearInterval(loginTimer); loginTimer = null; if (b.disabled) er.textContent = ""; }
+      b.disabled = false;
+    }
+  }
   function mainName() { return appData.cashierUser || "Caisse"; }
   function whoName() { return currentRole === "owner" ? "Patron" : (currentCashier || mainName()); }
   function allCashiers() { return [{ name: mainName(), main: true }].concat((appData.cashiers || []).map(function(c) { return { name: c.name, u: c.u }; })); }
@@ -1128,24 +1162,25 @@ window.addEventListener("error", function(e) {
     var p = el("loginPass").value.trim();
     el("loginError").textContent = "";
 
-    if (Date.now() < loginLockUntil) { el("loginError").textContent = "Trop d'essais. Patientez " + Math.ceil((loginLockUntil - Date.now()) / 1000) + " s."; return; }
+    if (lockLeft("login") > 0) { loginTick(); return; }
     if (u === appData.ownerUser && pwCheck(p, appData.ownerPw)) {
-      loginFails = 0; currentRole = "owner";
+      lockClear("login"); currentRole = "owner";
       enterApp();
     } else if (u === appData.cashierUser && pwCheck(p, appData.cashierPw)) {
-      loginFails = 0; currentRole = "cashier"; currentCashier = mainName();
+      lockClear("login"); currentRole = "cashier"; currentCashier = mainName();
       enterApp();
     } else if ((appData.cashiers || []).filter(function(c) { return c.user === u && pwCheck(p, c.pw); }).length) {
       var cc2 = (appData.cashiers || []).filter(function(c) { return c.user === u && pwCheck(p, c.pw); })[0];
-      loginFails = 0; currentRole = "cashier"; currentCashier = cc2.name;
+      lockClear("login"); currentRole = "cashier"; currentCashier = cc2.name;
       enterApp();
     } else {
-      loginFails++;
-      if (loginFails >= 5) { loginFails = 0; loginLockUntil = Date.now() + 30000; }
-      el("loginError").textContent = "Identifiant ou mot de passe incorrect.";
+      var lf = lockFail("login", LOGIN_MAX);
+      if (lf.locked) loginTick();
+      else el("loginError").textContent = "Identifiant ou mot de passe incorrect." + (lf.left <= 3 ? " Il reste " + lf.left + " essai(s) avant blocage." : "");
     }
   });
 
+  loginTick();
   function onEnterLogin(e) { if (e.key === "Enter") el("btnDoLogin").click(); }
   el("loginUser").addEventListener("keydown", onEnterLogin);
   el("loginPass").addEventListener("keydown", onEnterLogin);
@@ -1288,7 +1323,7 @@ window.addEventListener("error", function(e) {
       fillSel("lossMotif", MOTIFS, function(x) { return x; }, function(x) { return x; });
     }
     renderAlerts(); renderCatBars(); renderCaisseProducts(); renderCart(); renderStats(); renderSalesHistory(); renderLosses();
-    renderStockTable(); renderExpenses(); renderFourn(); renderBilanSummary(); if (window.jrRefresh) jrRefresh(); fillParams(); renderStatsTab(); renderBalanceAlert();
+    renderStockTable(); renderExpenses(); renderFourn(); renderBilanSummary(); if (window.jrRefresh) jrRefresh(); if (window.clrInfo) clrInfo(); fillParams(); renderStatsTab(); renderBalanceAlert();
   }
 
   function renderStats() {
@@ -1687,10 +1722,21 @@ window.addEventListener("error", function(e) {
     el("prodModalTitle").textContent = p ? "Modifier " + p.name : "Nouveau produit";
     el("pmName").value = p ? p.name : ""; el("pmCat").value = p ? pcat(p) : (catFilter === "all" ? "poisson" : catFilter); el("pmPk").value = p && p.priceKg ? p.priceKg : ""; el("pmPc").value = p && p.priceCarton ? p.priceCarton : "";
     el("pmKc").value = p ? p.kgPerCarton : 20; el("pmTh").value = p ? p.threshold : 5; el("pmCost").value = p && p.cost ? p.cost : "";
-    el("pmStockBox").classList.toggle("hidden", !!p); el("pmStock").value = "";
+    el("pmStockBox").classList.toggle("hidden", !!p); el("pmStock").value = ""; el("pmStockUnit").value = "ctn"; pmStockHint();
     pmImg = p && p.img ? p.img : ""; showPmPreview(); el("btnDelProd").classList.toggle("hidden", !p);
     el("prodModal").classList.remove("hidden");
   }
+  function pmStockKg() {
+    var q = parseFloat(el("pmStock").value) || 0;
+    if (el("pmStockUnit").value === "ctn") q = q * (parseFloat(el("pmKc").value) || 20);
+    return Math.round(q * 100) / 100;
+  }
+  function pmStockHint() {
+    var q = parseFloat(el("pmStock").value) || 0, h = el("pmStockHint");
+    h.textContent = el("pmStockUnit").value === "ctn" && q > 0 ? "= " + fmtQ(pmStockKg()) + " kg en stock (" + fmtQ(q) + " carton(s) × " + fmtQ(parseFloat(el("pmKc").value) || 20) + " kg)" : "";
+  }
+  ["pmStock", "pmKc"].forEach(function(i) { el(i).addEventListener("input", pmStockHint); });
+  el("pmStockUnit").addEventListener("change", pmStockHint);
   el("btnNewProd").addEventListener("click", function() { openProdModal(null); });
   el("btnCancelProd").addEventListener("click", function() { el("prodModal").classList.add("hidden"); });
   el("btnDelProd").addEventListener("click", function() {
@@ -1705,7 +1751,7 @@ window.addEventListener("error", function(e) {
     if (!name || (pk <= 0 && pc <= 0)) { alert("Entrez un nom et au moins un prix (détail ou carton)."); return; }
     var d = { cat: el("pmCat").value, img: pmImg, name: name, priceKg: pk, priceCarton: pc, kgPerCarton: kc, threshold: parseFloat(el("pmTh").value) || 0, cost: parseFloat(el("pmCost").value) || 0 };
     if (editingProd) { for (var k in d) editingProd[k] = d[k]; editingProd.upd = Date.now(); }
-    else { d.id = Date.now(); d.upd = Date.now(); d.stock = d.base = parseFloat(el("pmStock").value) || 0; appData.products.push(d); }
+    else { d.id = Date.now(); d.upd = Date.now(); d.stock = d.base = pmStockKg(); appData.products.push(d); }
     el("prodModal").classList.add("hidden"); checkAlerts(); refreshAll();
   });
   function pricePerKg(p) { return p.priceKg || (p.priceCarton && p.kgPerCarton ? p.priceCarton / p.kgPerCarton : 0); }
@@ -1837,15 +1883,18 @@ window.addEventListener("error", function(e) {
       if (currentRole !== "owner") return;
       if (!/^\d{4,6}$/.test(v)) { alert("Le code doit contenir 4 à 6 chiffres."); return; }
       appData.pin = hashPin(v); saveAppData(); pinUnlocked = true;
-    } else if (hashPin(v) === appData.pin) pinUnlocked = true;
-    else alert("Code incorrect.");
+    } else if (lockLeft("pin") > 0) { alert("Trop d'essais. Code bloqué encore " + lockText(lockLeft("pin")) + "."); el("pinInput").value = ""; return; }
+    else if (hashPin(v) === appData.pin) { pinUnlocked = true; lockClear("pin"); }
+    else { var pf = lockFail("pin", PIN_MAX); alert(pf.locked ? "Trop d'essais. Code bloqué pendant " + lockText(lockLeft("pin")) + "." : "Code incorrect." + (pf.left <= 3 ? " Il reste " + pf.left + " essai(s) avant blocage." : "")); }
     el("pinInput").value = ""; refreshAll();
   }
   el("btnPinOk").addEventListener("click", pinAction);
   el("pinInput").addEventListener("keydown", function(e) { if (e.key === "Enter") pinAction(); });
   el("btnLockFourn").addEventListener("click", function() { pinUnlocked = false; refreshAll(); });
   el("btnChangePin").addEventListener("click", function() {
-    if (hashPin(prompt("Code actuel :") || "") !== appData.pin) { alert("Code actuel incorrect."); return; }
+    if (lockLeft("pin") > 0) { alert("Trop d'essais. Code bloqué encore " + lockText(lockLeft("pin")) + "."); return; }
+    if (hashPin(prompt("Code actuel :") || "") !== appData.pin) { var pf2 = lockFail("pin", PIN_MAX); alert(pf2.locked ? "Trop d'essais. Code bloqué pendant " + lockText(lockLeft("pin")) + "." : "Code actuel incorrect."); return; }
+    lockClear("pin");
     var n = (prompt("Nouveau code (4 à 6 chiffres) :") || "").trim();
     if (!/^\d{4,6}$/.test(n)) { alert("Code invalide."); return; }
     appData.pin = hashPin(n); saveAppData(); alert("Code modifié.");
@@ -2745,7 +2794,7 @@ window.addEventListener("error", function(e) {
       (a[k] || []).concat(b[k] || []).forEach(function(r) { var i = key(r); if (idx[i] === undefined) { idx[i] = out.length; out.push(r); } else if (pick) out[idx[i]] = pick(out[idx[i]], r); });
       return out;
     }
-    m.sales = uni("sales", function(r) { return r.id; }, function(x, y) { return x.paid !== y.paid ? (x.paid > y.paid ? x : y) : ((x.upd || 0) >= (y.upd || 0) ? x : y); }).sort(byTs);
+    m.sales = uni("sales", function(r) { return r.id; }, function(x, y) { return x.paid !== y.paid ? (x.paid > y.paid ? x : y) : ((x.upd || 0) >= (y.upd || 0) ? x : y); }).sort(byTs).filter(function(x) { return !m.del["s:" + x.id]; });
     ["expenses", "losses", "payments", "supplies"].forEach(function(k) { m[k] = uni(k, function(r) { return r.u; }).sort(byTs); });
     m.expenses = m.expenses.filter(function(e) { return !m.del["e:" + e.u]; });
     m.suppliers = uni("suppliers", function(r) { return r.u; });
@@ -2903,6 +2952,45 @@ window.addEventListener("error", function(e) {
   (function() { if (SAAS.url && SAAS.key) { el("syUrl").classList.add("hidden"); el("syKey").classList.add("hidden"); }
     var c = syncCfg(); if (c) { el("syUrl").value = c.url; el("syKey").value = c.key; el("syShop").value = c.shop; el("sySecret").value = c.secret; setBadge("Synchronisation…"); } else setBadge("Sync non configurée"); })();
   setInterval(syncNow, 25000); window.addEventListener("online", syncNow); setTimeout(syncNow, 2500);
+
+  // ====== VIDER LES VENTES DE TEST ======
+  (function() {
+    function pick() {
+      var lim = el("clrDate").value; if (!lim) return [];
+      var end = new Date(lim + "T23:59:59");
+      return appData.sales.filter(function(x) { return parseFr(x.dateShort) <= end; });
+    }
+    function info() {
+      var l = pick();
+      el("clrInfo").textContent = l.length ? l.length + " vente(s) concernée(s), total " + formatMoney(sum(l, function(x) { return x.total; })) + "." : "Aucune vente à supprimer à cette date.";
+    }
+    window.clrInfo = info;
+    el("clrDate").value = isoD(new Date());
+    el("clrDate").addEventListener("change", info);
+    el("btnClearTest").addEventListener("click", function() {
+      if (currentRole !== "owner") return;
+      var l = pick();
+      if (!l.length) { alert("Aucune vente à supprimer à cette date."); return; }
+      var tot = sum(l, function(x) { return x.total; }), back = el("clrStock").checked;
+      if (!confirm("Supprimer " + l.length + " vente(s) (total " + formatMoney(tot) + ") jusqu'au " + fr(el("clrDate").value) + " ?\n\n" +
+        (back ? "Les quantités vendues seront remises en stock.\n" : "Le stock ne sera PAS modifié.\n") + "Une sauvegarde sera téléchargée avant.\n\nCette action est définitive.")) return;
+      var phrase = prompt("Pour confirmer, tapez : VIDER");
+      if (!phrase || phrase.trim().toUpperCase() !== "VIDER") { alert("Annulé : rien n'a été supprimé."); return; }
+      el("btnExport").click();
+      setTimeout(function() {
+        var ids = {}; l.forEach(function(x) { ids[x.id] = 1; });
+        if (back) l.forEach(function(x) {
+          (x.items || []).forEach(function(it) { (it.parts || [{ id: it.id, kg: it.kg }]).forEach(function(q) { var p = prodById(q.id); if (p && q.kg) chStock(p, q.kg, "annulation test"); }); });
+        });
+        l.forEach(function(x) { appData.del["s:" + x.id] = Date.now(); });
+        appData.sales = appData.sales.filter(function(x) { return !ids[x.id]; });
+        saveAppData(); checkAlerts(); refreshAll(); info();
+        alert(l.length + " vente(s) de test supprimée(s)." + (back ? " Stock remis à jour." : ""));
+      }, 400);
+    });
+    info();
+  })();
+
   // ====== ÉTAT JOURNALIER EN PDF (caissière) : PDF réel, créé sans bibliothèque ======
   (function() {
     var PW = 1240, PH = 1754, MX = 64, TOP = 70, BOT = 90, FONT = "Arial, Helvetica, sans-serif";
@@ -3266,4 +3354,3 @@ window.addEventListener("error", function(e) {
 </script>
 </body>
 </html>
-
